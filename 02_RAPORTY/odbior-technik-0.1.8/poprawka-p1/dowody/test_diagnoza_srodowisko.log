@@ -1,0 +1,8 @@
+test_bez_danych_uzytkownika_sekretow_i_zapisu (__main__.Srodowisko.test_bez_danych_uzytkownika_sekretow_i_zapisu) ... ok
+test_pelna_sciezka_i_tylko_moduly_systemowe (__main__.Srodowisko.test_pelna_sciezka_i_tylko_moduly_systemowe) ... ok
+test_skrypt_bez_autoladowania_i_bez_obejscia_polityki (__main__.Srodowisko.test_skrypt_bez_autoladowania_i_bez_obejscia_polityki) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+OK

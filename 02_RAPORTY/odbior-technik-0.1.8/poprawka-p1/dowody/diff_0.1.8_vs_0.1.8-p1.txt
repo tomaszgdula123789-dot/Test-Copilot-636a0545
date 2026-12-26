@@ -1,0 +1,269 @@
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/PROBA_WINDOWS.md p1/technik/PROBA_WINDOWS.md
+--- x018/technik/PROBA_WINDOWS.md	2026-12-26 02:37:40.000000000 +0000
++++ p1/technik/PROBA_WINDOWS.md	2026-12-26 22:38:35.643053586 +0000
+@@ -1,7 +1,8 @@
+ # Propozycja próby Windows (tryb NISKI)
+ 
+-**Stan 26.12.2026 (0.1.7):** decyzja Tomka: bez dodatkowych płatnych usług, 0.1.6 nie uruchamiać. Po niezależnym odbiorze: jedna izolowana próba 0.1.7 na ASUS-ie (wariant przez `INSTALUJ.cmd`, tryb NISKI, skrzynka folderowa). Zaliczenie dodatkowo: krok 3/4 instalatora i `ZADANIE_TESTOWE.cmd` kończą się ZALICZONE, `powershell_s` poniżej 10 s. BLOCKED z kodem `POWERSHELL_*` to poprawne zachowanie przy błędzie, ale próba jest wtedy WSTRZYMANA.
++**Stan 26.12.2026 (0.1.8-p1):** paczka po audycie Doroty. Próba NIE jest wykonana. Wymagane: niezależny odbiór 0.1.8-p1 i zgoda Tomka. Wariant B (ASUS) dopiero po zaliczeniu wariantu A.
+ 
++**Kryterium zaliczenia (0.1.8-p1):** `INSTALUJ.cmd` krok 3/4 i `ZADANIE_TESTOWE.cmd` kończą się ZALICZONE tylko wtedy, gdy `sprawdz_zaliczenia_proby` przechodzi: poprawna treść RESULT, `windows.czasy_s` z kluczami i wartościami 0–50 s, `powershell_s` 0–50 s i **poniżej 10 s**. Każdy inny wynik → NIEZALICZONE.
+ **Stan wcześniejszy (0.1.6):** wariant A zablokowany: run 51457861109 nie wystartował, komunikat GitHub o nieudanych płatnościach lub limicie wydatków. Brak wyniku z ASUS-a w dowodach na Dysku. Dla 0.1.6 te same kroki; dodatkowo w wyniku kroku 4 sprawdzić `powershell_s` (cel: poniżej 10 s) i `windows.czasy_s`.
+ 
+ Status: wariant A uruchomiony 23.12.2026 za zgodą Tomka na testy w izolacji. Wersja 0.1.3 nie przeszła. Wyniki kolejnych wersji są w karcie GitHub #16. Wariant B nieuruchomiony. STOP pozostaje w mocy.
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/README.md p1/technik/README.md
+--- x018/technik/README.md	2026-12-26 02:40:16.000000000 +0000
++++ p1/technik/README.md	2026-12-26 22:38:35.642728616 +0000
+@@ -1,4 +1,4 @@
+-# KOPARKA Technik 0.1.8 (KOP-TECH-01, etap 1)
++# KOPARKA Technik 0.1.8-p1 (KOP-TECH-01, etap 1, poprawka 1 po audycie Doroty)
+ 
+ Status: **WSTRZYMANE (FAIL-CLOSED)** do niezależnego odbioru. Testy 0.1.8: tylko Linux (chmura); gałąź Windows symulowana. Wersji 0.1.6 i 0.1.7 nie uruchamiać. Na Windows NIEZWERYFIKOWANE. W chwili zbudowania paczki na ASUS-ie nie uruchamiano niczego.
+ Wymaga Pythona 3.10+, bez dodatkowych pakietów. Skrzynka GitHub wymaga zalogowanego `gh`.
+@@ -30,6 +30,14 @@
+ Nie wymaga administratora, nie zmienia ustawień Windows, nie dodaje autostartu i nie nadpisuje istniejącej instalacji.
+ W folderze instalacji: `START.cmd`, `STOP.cmd`, `WZNOW.cmd`, `STATUS.cmd`, `ZADANIE_TESTOWE.cmd`. Odinstalowanie: `STOP.cmd`, zamknięcie okna Technika i usunięcie folderu.
+ 
++## Zmiany w 0.1.8-p1 (poprawka po audycie Doroty, bez zmiany zakresu)
++- **N:** `czasy_s` musi być niepustym słownikiem z kluczami `import`, `dziennik`, `uslugi`, `procesy` i wartościami liczbowymi 0–50 s (wartość logiczna, tekst, `NaN`, ujemna lub powyżej 50 nie przechodzą). Sprawdzane w `kod.py` (`typy_wyniku_ok`) i w `technik.sprawdz_wynik_diagnozy`.
++- **O:** na Windows `powershell_s` musi być obecne i w zakresie 0–50 s. Brak albo zła wartość daje BLOCKED/NIEZALICZONE.
++- **P:** nowa funkcja `technik.sprawdz_zaliczenia_proby`: dodatkowo `powershell_s` poniżej 10 s (kryterium z `PROBA_WINDOWS.md`). Używają jej instalator (krok 3/4) i `ZADANIE_TESTOWE.cmd`. Sama walidacja wyniku nie odrzuca wolniejszego, poprawnego pomiaru.
++- Testy: `testy/test_regresja_018.py` ma 19 przypadków (dodano klasę `PomiaryCzasu`, 8 nowych testów). Fixture w `test_regresja_017.py` i w `test_regresja_018.py` dostały realne wartości czasów i `powershell_s`, bo pusty `czasy_s` i brak `powershell_s` są teraz odrzucane. Asercje nie zostały osłabione.
++- Suma `WBUDOWANE` diagnoza_systemu przeliczona po zmianie `kod.py`.
++- Na Windows NIEZWERYFIKOWANE. Wersja 0.1.8 (przed poprawką) nie jest już paczką do odbioru.
++
+ ## Zmiany w 0.1.8 (stderr przy exit 0 i typy JSON)
+ - **L:** tekst w stderr PowerShell przy exit 0 daje BLOCKED (`POWERSHELL_BLAD`). Wcześniej wykrywany był tylko ciąg `S="Error"`, więc zwykły tekst lub ostrzeżenie przechodziły. Dopuszczalny jest wyłącznie postęp CLIXML (`<Obj S="progress">`) i pusty stderr.
+ - **M:** typy pól wyniku PowerShell są sprawdzane: `bledy`, `uslugi`, `procesy` to listy obiektów, `czasy_s` to obiekt. Zły typ daje BLOCKED (`POWERSHELL_WYNIK`). Ta sama reguła jest w `sprawdz_wynik_diagnozy`.
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/instaluj.py p1/technik/instaluj.py
+--- x018/technik/instaluj.py	2026-12-26 02:37:40.000000000 +0000
++++ p1/technik/instaluj.py	2026-12-26 22:37:07.828600542 +0000
+@@ -31,12 +31,12 @@
+ 
+ 
+ def sprawdz_tresc(program, raport):
+-    """Ta sama regula co w programie (technik.sprawdz_wynik_diagnozy), z kopii, ktora jest instalowana."""
++    """Ta sama regula co w programie (technik.sprawdz_zaliczenia_proby), z kopii, ktora jest instalowana."""
+     import importlib.util
+     sys.dont_write_bytecode = True  # bez __pycache__ w instalowanej kopii
+     spec = importlib.util.spec_from_file_location("technik_proba", program / "technik.py")
+     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+-    return m.sprawdz_wynik_diagnozy(raport)
++    return m.sprawdz_zaliczenia_proby(raport)  # 0.1.8-p1: poprawnosc tresci i powershell_s < 10 s
+ 
+ 
+ def proba(program):
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/technik.py p1/technik/technik.py
+--- x018/technik/technik.py	2026-12-26 02:38:42.000000000 +0000
++++ p1/technik/technik.py	2026-12-26 22:37:58.447944744 +0000
+@@ -6,10 +6,10 @@
+   ryzyko "zmiana":  migawka(args), wykonaj(args), sprawdz(args) -> {"ok": bool}, cofnij(args, stan)
+ Kazda faza moze zwrocic {"blokada": {"kod","opis","naprawa": {"umiejetnosc","argumenty"}}}.
+ """
+-import argparse, ast, contextlib, hashlib, hmac, json, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
++import argparse, ast, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+ from pathlib import Path
+ 
+-WERSJA = "0.1.8"
++WERSJA = "0.1.8-p1"
+ TU = Path(__file__).resolve().parent
+ TRYBY = ("NISKI", "KONTROLNY", "PELNY")
+ # stan zadania -> (typ wiadomosci, kolor, status slowny, domyslny nastepny krok)
+@@ -18,7 +18,7 @@
+           "BLOCKED": ("BLOCKED", "CZERWONY", "BLOKADA", "decyzja Tomka")}
+ FAZY = {"odczyt": {"wykonaj"}, "zmiana": {"migawka", "wykonaj", "sprawdz", "cofnij"}}
+ # SHA-256 umiejetnosci dostarczanych z programem; zmieniony plik nie zostanie uruchomiony.
+-WBUDOWANE = {"diagnoza_systemu": "47b86e8262bed9c122282c5b7ea11091da713cbc9c39e1e8adac4e78d3a7a1f8",
++WBUDOWANE = {"diagnoza_systemu": "95dc302e6033f499e4f4acaef9d873f2331fcc28acdd785ad33a4241d75e1974",
+              "ustaw_konfiguracje": "10614d9b62dd95879596c07120e6221d6a893c7531e9b749a4636e0619234264",
+              "utworz_folder": "722db323c7e8c49b0652864a11e7408012b764c4e7686e2efe7a812325de872a"}
+ MAX_ZADANIE, MAX_ID, MAX_KOMENTARZ, MAX_NIEZGODNYCH, MAX_BLOKOW = 20000, 200, 60000, 5, 20
+@@ -103,6 +103,28 @@
+     return subprocess.CompletedProcess(polecenie, p.returncode, wy, bl)
+ 
+ 
++# 0.1.8-p1: pomiary czasu. Limit 50 s = timeout PowerShell w umiejetnosci; prog 10 s = kryterium zaliczenia proby (PROBA_WINDOWS.md).
++CZASY_KLUCZE = {"import", "dziennik", "uslugi", "procesy"}
++LIMIT_POWERSHELL_S = 50
++PROG_ZALICZENIA_S = 10.0
++
++
++def czas_poprawny(x):
++    """Liczba (nie bool), skonczona, z przedzialu 0..LIMIT_POWERSHELL_S."""
++    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and 0 <= x <= LIMIT_POWERSHELL_S
++
++
++def sprawdz_czasy(win):
++    c = win.get("czasy_s")
++    if not isinstance(c, dict) or not c:
++        return "czasy_s: pusty albo nie jest slownikiem"
++    if not set(c) <= CZASY_KLUCZE:
++        return f"czasy_s: nieznane klucze {sorted(set(c) - CZASY_KLUCZE)}"
++    if not all(czas_poprawny(v) for v in c.values()):
++        return f"czasy_s: wartosc spoza 0..{LIMIT_POWERSHELL_S} s: {c}"
++    return None
++
++
+ def sprawdz_wynik_diagnozy(raport, windows=None):
+     """0.1.7: tresc RESULT diagnoza_systemu, nie sam typ. 0.1.8: takze typy pol. None = poprawny, inaczej opis problemu."""
+     windows = sys.platform == "win32" if windows is None else windows
+@@ -120,8 +142,23 @@
+         return None if win == "NIEDOSTEPNE" else f"poza Windows oczekiwano NIEDOSTEPNE, jest {str(win)[:80]}"
+     if not isinstance(win, dict) or "blad" in win or any(not isinstance(win.get(k), list) for k in ("bledy", "uslugi", "procesy")):
+         return f"Windows: niepelny wynik PowerShell: {str(win)[:200]}"
+-    if any(not isinstance(x, dict) for k in ("bledy", "uslugi", "procesy") for x in win[k]) or not isinstance(win.get("czasy_s"), dict):
++    if any(not isinstance(x, dict) for k in ("bledy", "uslugi", "procesy") for x in win[k]):
+         return f"Windows: zle typy pol PowerShell: {str(win)[:200]}"
++    if problem := sprawdz_czasy(win):
++        return f"Windows: {problem}"
++    if not czas_poprawny(w.get("powershell_s")):
++        return f"Windows: brak albo bledny powershell_s: {w.get('powershell_s')!r}"
++    return None
++
++
++def sprawdz_zaliczenia_proby(raport, windows=None):
++    """Kryterium odbioru proby: poprawna tresc RESULT i powershell_s ponizej PROG_ZALICZENIA_S. None = ZALICZONE."""
++    problem = sprawdz_wynik_diagnozy(raport, windows)
++    if problem:
++        return problem
++    w = raport["wynik"]["wynik"]
++    if isinstance(w.get("windows"), dict) and w["powershell_s"] >= PROG_ZALICZENIA_S:
++        return f"powershell_s {w['powershell_s']} s, wymagane ponizej {PROG_ZALICZENIA_S:g} s"
+     return None
+ 
+ 
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/testy/test_regresja_017.py p1/technik/testy/test_regresja_017.py
+--- x018/technik/testy/test_regresja_017.py	2026-12-26 02:39:28.000000000 +0000
++++ p1/technik/testy/test_regresja_017.py	2026-12-26 22:37:58.448233776 +0000
+@@ -8,7 +8,7 @@
+ import technik as T  # noqa: E402
+ 
+ DIAG = KOD / "umiejetnosci" / "diagnoza_systemu" / "kod.py"
+-DOBRY = json.dumps({"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {}})
++DOBRY = json.dumps({"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {"import": 0.1}})  # 0.1.8-p1: pusty czasy_s odrzucany
+ POSTEP = '#< CLIXML\r\n<Objs Version="1.1.0.1"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T></TN></Obj></Objs>'
+ BLAD_CLIXML = '#< CLIXML\r\n<Objs Version="1.1.0.1"><S S="Error">Get-CimInstance : Access denied_x000D__x000A_</S></Objs>'
+ 
+@@ -85,12 +85,12 @@
+ 
+ 
+ def raport(windows, typ="RESULT"):
+-    return {"typ": typ, "wynik": {"wynik": {"system": "s", "python": "3", "dysk_wolne_proc": 1.0, "windows": windows}}}
++    return {"typ": typ, "wynik": {"wynik": {"system": "s", "python": "3", "dysk_wolne_proc": 1.0, "windows": windows, "powershell_s": 1.5}}}  # 0.1.8-p1: powershell_s wymagane na Windows
+ 
+ 
+ class TrescWyniku(unittest.TestCase):
+     def test_reguly(self):
+-        dobry = {"bledy": [], "uslugi": [], "procesy": [], "czasy_s": {}}  # 0.1.8: realny wynik zawsze ma czasy_s
++        dobry = {"bledy": [], "uslugi": [], "procesy": [], "czasy_s": {"import": 0.1}}  # 0.1.8: realny wynik zawsze ma czasy_s
+         przypadki = [(raport(dobry), True, None), (raport("NIEDOSTEPNE"), False, None),
+                      (raport({"blad": "exit 1"}), True, "blad"),           # falszywy PASS z 0.1.5/0.1.6
+                      (raport("NIEDOSTEPNE"), True, "niepelny"), (raport({"bledy": []}), True, "niepelny"),
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/testy/test_regresja_018.py p1/technik/testy/test_regresja_018.py
+--- x018/technik/testy/test_regresja_018.py	2026-12-26 02:38:48.000000000 +0000
++++ p1/technik/testy/test_regresja_018.py	2026-12-26 22:37:58.448375071 +0000
+@@ -73,7 +73,7 @@
+ 
+ class ZgodnoscZTechnikiem(unittest.TestCase):
+     def raport(self, windows):
+-        return {"typ": "RESULT", "wynik": {"wynik": {"system": "s", "python": "3", "dysk_wolne_proc": 1.0, "windows": windows}}}
++        return {"typ": "RESULT", "wynik": {"wynik": {"system": "s", "python": "3", "dysk_wolne_proc": 1.0, "windows": windows, "powershell_s": 1.5}}}
+ 
+     def test_sprawdz_wynik_odrzuca_zle_typy(self):
+         self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "procesy": [1]}), windows=True))
+@@ -86,5 +86,55 @@
+         self.assertEqual(T.WBUDOWANE["diagnoza_systemu"], T.sha_folderu(KOD / "umiejetnosci" / "diagnoza_systemu"))
+ 
+ 
++class PomiaryCzasu(unittest.TestCase):
++    """0.1.8-p1: luka z audytu Doroty. Pusty czasy_s, zle wartosci, powershell_s 99 s i brak pomiaru nie moga dac RESULT."""
++
++    def raport(self, windows, ps=1.5):
++        w = {"system": "s", "python": "3", "dysk_wolne_proc": 1.0, "windows": windows}
++        if ps is not None:
++            w["powershell_s"] = ps
++        return {"typ": "RESULT", "wynik": {"wynik": w}}
++
++    def test_pusty_czasy_s_odrzucony(self):
++        self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": {}}), windows=True))
++
++    def test_zle_wartosci_czasow_odrzucone(self):
++        for c in ({"import": "abc"}, {"import": None}, {"import": True}, {"import": -1}, {"import": 51},
++                  {"import": float("nan")}, {"import": float("inf")}, {"nieznany": 1.0}):
++            with self.subTest(c=c):
++                self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
++
++    def test_powershell_s_99_odrzucone_jako_niemozliwe(self):
++        self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=99), windows=True))
++        self.assertIsNotNone(T.sprawdz_zaliczenia_proby(self.raport(DOBRY, ps=99), windows=True))
++
++    def test_brak_albo_zly_powershell_s_odrzucony(self):
++        for ps in (None, "1.5", True, -0.1, float("nan")):
++            with self.subTest(ps=ps):
++                self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=ps), windows=True))
++
++    def test_proba_wymaga_ponizej_10_s(self):
++        self.assertIsNone(T.sprawdz_zaliczenia_proby(self.raport(DOBRY, ps=9.5), windows=True))
++        for ps in (10, 12.0, 49.9):
++            with self.subTest(ps=ps):
++                p = T.sprawdz_zaliczenia_proby(self.raport(DOBRY, ps=ps), windows=True)
++                self.assertIn("ponizej 10", p or "")
++
++    def test_poza_windows_bez_pomiaru_ok(self):
++        self.assertIsNone(T.sprawdz_zaliczenia_proby(self.raport("NIEDOSTEPNE", ps=None), windows=False))
++
++    def test_umiejetnosc_odrzuca_pusty_czasy_s(self):
++        d = diag()
++        s = json.dumps({"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {}})
++        dane, b = d.ocen_powershell(0, s, "")
++        self.assertIsNotNone(b)
++        self.assertEqual(b["blokada"]["kod"], "POWERSHELL_WYNIK")
++
++    def test_odbior_i_zadanie_testowe_uzywaja_kryterium_proby(self):
++        for plik in ("instaluj.py", "zadanie_testowe.py"):
++            with self.subTest(plik=plik):
++                self.assertIn("sprawdz_zaliczenia_proby", (KOD / plik).read_text(encoding="utf-8"))
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/umiejetnosci/diagnoza_systemu/kod.py p1/technik/umiejetnosci/diagnoza_systemu/kod.py
+--- x018/technik/umiejetnosci/diagnoza_systemu/kod.py	2026-12-26 02:38:26.000000000 +0000
++++ p1/technik/umiejetnosci/diagnoza_systemu/kod.py	2026-12-26 22:37:07.828440742 +0000
+@@ -57,10 +57,19 @@
+     return CLIXML_OPRAWA.sub("", CLIXML_POSTEP.sub("", tekst)).strip() == ""
+ 
+ 
++CZASY_KLUCZE = {"import", "dziennik", "uslugi", "procesy"}
++LIMIT_CZASU_S = 50  # timeout PowerShell ponizej
++
++
++def czas_ok(x):
++    return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and 0 <= x <= LIMIT_CZASU_S
++
++
+ def typy_wyniku_ok(d):
+-    """0.1.8: listy slownikow dla bledy/uslugi/procesy, slownik dla czasy_s."""
++    """0.1.8-p1: listy slownikow dla bledy/uslugi/procesy; czasy_s niepusty slownik z kluczami CZASY_KLUCZE i wartosciami 0..50 s."""
++    c = d.get("czasy_s")
+     return (all(isinstance(d[k], list) and all(isinstance(x, dict) for x in d[k]) for k in KLUCZE_PS)
+-            and isinstance(d.get("czasy_s"), dict))
++            and isinstance(c, dict) and bool(c) and set(c) <= CZASY_KLUCZE and all(czas_ok(v) for v in c.values()))
+ 
+ 
+ def ocen_powershell(returncode, stdout, stderr):
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt x018/technik/zadanie_testowe.py p1/technik/zadanie_testowe.py
+--- x018/technik/zadanie_testowe.py	2026-12-26 02:37:40.000000000 +0000
++++ p1/technik/zadanie_testowe.py	2026-12-26 22:37:07.828666372 +0000
+@@ -14,8 +14,8 @@
+         if w["dotyczy"] == mid and w["typ"] != "ACK":
+             print(json.dumps(w, ensure_ascii=True, indent=2))
+             sys.path.insert(0, str(Path(__file__).resolve().parent))
+-            from technik import sprawdz_wynik_diagnozy
+-            problem = sprawdz_wynik_diagnozy(w)  # 0.1.7: RESULT liczy sie tylko z poprawna trescia
++            from technik import sprawdz_zaliczenia_proby
++            problem = sprawdz_zaliczenia_proby(w)  # 0.1.7: RESULT liczy sie tylko z poprawna trescia
+             if problem:
+                 sys.exit("NIEZALICZONE: " + problem)
+             print("ZALICZONE")
+diff exit=1 (1=roznice)

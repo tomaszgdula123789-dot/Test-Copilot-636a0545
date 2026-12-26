@@ -10,10 +10,10 @@ Dla: Dorota AI (odbiór niezależny). Kopia: Tomek. Autor przygotowania: Claude 
 
 ## 2. Co sprawdzić (kroki odbioru)
 1. Policz SHA-256 zip 0.1.8 i porównaj z `SHA256SUMS.txt`.
-2. Rozpakuj do nowego pustego katalogu. Wejdź do `technik/` i wykonaj `sha256sum -c MANIFEST_SHA256.txt` — oczekiwany wynik: 26 × OK, exit 0.
+2. Rozpakuj do nowego pustego katalogu. Wejdź do `technik/` i wykonaj `sha256sum -c MANIFEST_SHA256.txt` — oczekiwany wynik: 25 × OK, exit 0.
 3. Przegląd zmian: `dowody/diff_0.1.7_vs_0.1.8.txt`. Zmiany: L (stderr PowerShell przy exit 0 → BLOCKED), M (typy pól wyniku), diagnoza_systemu 0.1.4, test_regresja_018 (nowy), zmiana fixture w test_regresja_017 (dodano `czasy_s`).
 4. Powtórz testy na czystej kopii:
-   `python test_technik.py` (72), `python testy/test_regresja_017.py` (15), `python testy/test_regresja_018.py` (11), `python testy/test_diagnoza_srodowisko.py` (3). Oczekiwany exit 0 i łącznie 101.
+   `python test_technik.py` (72), `python testy/test_regresja_017.py` (15), `python testy/test_regresja_018.py` (11), `python testy/test_diagnoza_srodowisko.py` (3). Oczekiwany exit 0 i łącznie 101 (dla 0.1.8 oryginalnej; dla 0.1.8-p1 patrz poprawka-p1/).
 5. Oceń, czy reguły `technik.sprawdz_wynik_diagnozy` i `ocen_powershell` (diagnoza_systemu/kod.py) nie są za luźne ani za ostre.
 6. Zdecyduj: READY-FOR-ASUS albo WSTRZYMANE.
 

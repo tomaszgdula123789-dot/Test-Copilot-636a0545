@@ -6,7 +6,7 @@ Status na dziś: **DONE (ETAP)** — przygotowanie paczki i testy wykonalne bez 
 ## Ukończone zadania
 1. Odszukano paczkę 0.1.8 na Dysku: `KOP-TECH-01_Technik_v0.1.8.zip`, id `1EqiBU5XwEEJEM3zFxDpX9Moq00ZxN3-y`, 57833 B.
 2. Pobrano paczkę bazową 0.1.7 (id `12kuRlDs9VWCiXW3jBKOeHkN-jw-bk-0J`) i zweryfikowano SHA-256 — zgodne z deklaracją.
-3. Zweryfikowano manifest 0.1.8 (26 pozycji, `sha256sum -c` exit 0, brak plików spoza manifestu) i manifest 0.1.7 (24 pozycje, exit 0).
+3. Zweryfikowano manifest 0.1.8 (25 pozycji, `sha256sum -c` exit 0, brak plików spoza manifestu) i manifest 0.1.7 (24 pozycje, exit 0).
 4. Przegląd zmian 0.1.7 → 0.1.8 (`odbior-technik-0.1.8/dowody/diff_0.1.7_vs_0.1.8.txt`).
 5. Uruchomiono testy wymagane przez zlecenie (surowe logi, kody wyjścia — `odbior-technik-0.1.8/dowody/uruchomienie_testow.log`).
 6. Zweryfikowano, że skrót wbudowanej umiejętności `diagnoza_systemu` (`47b86e82…`) jest zgodny z `sha_folderu()` programu.
@@ -47,3 +47,12 @@ Jeden konkretny krok, który odblokowuje następny etap: **niezależny odbiór p
 
 ## Ciągłość
 Plik stanu prowadzony w tym pliku. Po przerwaniu sesji wznowić od sekcji „Następny krok”; wszystkie dowody są w `odbior-technik-0.1.8/dowody/`.
+
+## Aktualizacja po audycie Doroty AI (ta sama data)
+- Audyt wykazał: pusty `czasy_s` przechodzi, nieprawidłowe wartości czasów przechodzą, `powershell_s` 99 s przechodzi, procedura Windows opisuje 0.1.7, brak użycia subagentów, manifest 25 (nie 26).
+- Wykonano poprawkę **0.1.8-p1** (`odbior-technik-0.1.8/poprawka-p1/`): SHA-256 `179ff8d5…`. Walidacja `czasy_s` i `powershell_s` (0–50 s), kryterium odbioru `powershell_s` < 10 s (`sprawdz_zaliczenia_proby`), zaktualizowana procedura Windows.
+- Testy na czystym rozpakowaniu: 72 + 15 + 19 + 3 = **109**, kody wyjścia 0. Manifest 25/25 OK. Nowe testy na starym kodzie: 18 FAIL + 2 ERROR (wykrywają luki).
+- Oryginalna paczka 0.1.8 (`b1f2a6e4…`) pozostaje do porównania.
+- Nieprzyjęte / niezweryfikowane: identyczność z repozytorium GitHub (repo nie zawiera kodu TECHNIK); brak uruchomienia na Windows; brak niezależnego audytu poprawki.
+- Subagenci: nie użyto (sekwencyjne, małe zadanie), niezależnym kontrolerem jest odbiór Doroty.
+- Status: **DONE (ETAP)**. Następny krok: odbiór Doroty 0.1.8-p1. Po jej zatwierdzeniu i zgodzie Tomka: próba Windows wg `PROBA_WINDOWS.md`.
