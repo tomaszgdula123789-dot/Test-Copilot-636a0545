@@ -63,3 +63,10 @@ Plik stanu prowadzony w tym pliku. Po przerwaniu sesji wznowić od sekcji „Nas
 - Testy na czystym rozpakowaniu: 72 + 15 + 25 + 3 = **115**, kody wyjścia 0. Manifest 25/25 OK. Testy p2 na kodzie p1: 4 FAIL + 2 ERROR.
 - Potwierdzono przez Dorotę: identyczność zipów na GitHub i Dysku (nie kodu w repo).
 - Status: **DONE (ETAP)**. Następny krok: niezależny odbiór p2. Próba na ASUS-ie dopiero po odbiorze i zgodzie Tomka.
+
+## Aktualizacja po próbie ASUS 0.1.8-p2 (Dorota AI, WSTRZYMANE)
+- Próba wykonana przez Dorotę na Windows (Python 3.14.11) po zatwierdzeniu Tomka: 113/115. Dwa problemy w `test_technik.py`: ERROR w tearDown (PermissionError na `stan.db`, ResourceWarning „unclosed database”) oraz FAIL asercji 3 pól (kontrakt ma 4).
+- Odtworzono na Linuksie: `main()` nie zamykał połączeń. Naprawiono: `Technik.zamknij()`, `main()` z `try/finally`, `tearDown` zamyka blokadę.
+- **0.1.8-p3** (`odbior-technik-0.1.8/poprawka-p3/`): SHA-256 `6c44afd1…`. Testy 72 + 15 + 25 + 4 + 3 = **119**, kody wyjścia 0. Manifest 26/26 OK. Test regresji wykrywa ResourceWarning na p2.
+- Nie uruchamiano nowej próby na ASUS-ie. Nie wdrażano produkcyjnie.
+- Status: **DONE (ETAP)**. Następny krok: niezależny odbiór p3 przez Dorotę; ACK w PR po zgodzie Tomka.

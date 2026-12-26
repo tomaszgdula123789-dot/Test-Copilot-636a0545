@@ -1,0 +1,80 @@
+test_01_crlf_jeden_wynik (__main__.Audyt013.test_01_crlf_jeden_wynik) ... ok
+test_01_stala_niezgodnosc_ma_limit (__main__.Audyt013.test_01_stala_niezgodnosc_ma_limit) ... ok
+test_02_zla_wiadomosc_nie_zatrzymuje_innych (__main__.Audyt013.test_02_zla_wiadomosc_nie_zatrzymuje_innych) ... ok
+test_05_domyslnie_tylko_wlasne_konto (__main__.Audyt013.test_05_domyslnie_tylko_wlasne_konto) ... ok
+test_05_obce_konto (__main__.Audyt013.test_05_obce_konto) ... ok
+test_06_sciezka_wzgledna (__main__.Audyt013.test_06_sciezka_wzgledna) ... ok
+test_07_konflikt_i_bom (__main__.Audyt013.test_07_konflikt_i_bom) ... ok
+test_08_wciecia_nie_przekraczaja_limitu (__main__.Audyt013.test_08_wciecia_nie_przekraczaja_limitu) ... ok
+test_09_gh_zwraca_smieci (__main__.Audyt013.test_09_gh_zwraca_smieci) ... ok
+test_10_przeniesiony_program (__main__.Audyt013.test_10_przeniesiony_program) ... ok
+test_11_stop_nie_zjada_zgody (__main__.Audyt013.test_11_stop_nie_zjada_zgody) ... ok
+test_12_status_w_starej_stronie_kodowej (__main__.Audyt013.test_12_status_w_starej_stronie_kodowej) ... ok
+test_limit_czasu_konczy_tez_potomne (__main__.Audyt013.test_limit_czasu_konczy_tez_potomne) ... ok
+test_ponad_sto_komentarzy (__main__.Audyt013.test_ponad_sto_komentarzy) ... ok
+test_skroty_wbudowanych (__main__.Audyt013.test_skroty_wbudowanych) ... ok
+test_stop_miedzy_wysylkami (__main__.Audyt013.test_stop_miedzy_wysylkami) ... ok
+test_A_podmiana_w_trakcie_przegladu (__main__.Audyt014.test_A_podmiana_w_trakcie_przegladu) ... ok
+test_A_ukryte_znaki_widoczne (__main__.Audyt014.test_A_ukryte_znaki_widoczne) ... ok
+test_B_jeden_obcy_komentarz_jedna_odmowa (__main__.Audyt014.test_B_jeden_obcy_komentarz_jedna_odmowa) ... ok
+test_B_limit_blokow_wlasnego_konta (__main__.Audyt014.test_B_limit_blokow_wlasnego_konta) ... ok
+test_C_brak_sieci_przy_sprawdzaniu_konta_nie_blokuje_zadania (__main__.Audyt014.test_C_brak_sieci_przy_sprawdzaniu_konta_nie_blokuje_zadania) ... ok
+test_C_konto_usuniete_z_listy (__main__.Audyt014.test_C_konto_usuniete_z_listy) ... ok
+test_C_stare_zadanie_obcego_nie_rusza (__main__.Audyt014.test_C_stare_zadanie_obcego_nie_rusza) ... ok
+test_C_stare_zadanie_wlasciwego_konta_rusza (__main__.Audyt014.test_C_stare_zadanie_wlasciwego_konta_rusza) ... ok
+test_D_wykonane_nie_dostaje_potem_odmowy (__main__.Audyt014.test_D_wykonane_nie_dostaje_potem_odmowy) ... ok
+test_E_plik_w_trakcie_zapisu (__main__.Audyt014.test_E_plik_w_trakcie_zapisu) ... ok
+test_F_awarie_sieci_nie_zuzywaja_limitu (__main__.Audyt014.test_F_awarie_sieci_nie_zuzywaja_limitu) ... ok
+test_G_wielkosc_liter (__main__.Audyt014.test_G_wielkosc_liter) ... ok
+test_H_wycofana_nie_wraca (__main__.Audyt014.test_H_wycofana_nie_wraca) ... ok
+test_N02_zadanie_na_dalszej_stronie (__main__.Audyt014.test_N02_zadanie_na_dalszej_stronie) ... ok
+test_N06_zgoda_tylko_dla_jednego_zadania (__main__.Audyt014.test_N06_zgoda_tylko_dla_jednego_zadania) ... ok
+test_plotka_w_id (__main__.Audyt014.test_plotka_w_id) ... ok
+test_baza_z_0_1_1_odzyskuje_utracone (__main__.Dostawa.test_baza_z_0_1_1_odzyskuje_utracone) ... ok
+test_cytat_nie_udaje_dostarczenia (__main__.Dostawa.test_cytat_nie_udaje_dostarczenia) ... ok
+test_naglowek_blokady (__main__.Dostawa.test_naglowek_blokady) ... ok
+test_niepelny_komentarz_nie_jest_dostarczeniem (__main__.Dostawa.test_niepelny_komentarz_nie_jest_dostarczeniem) ... ok
+test_nieznane_konto_nic_nie_publikuje (__main__.Dostawa.test_nieznane_konto_nic_nie_publikuje) ... ok
+test_odpowiedz_wraca_tylko_do_swojej_skrzynki (__main__.Dostawa.test_odpowiedz_wraca_tylko_do_swojej_skrzynki) ... ok
+test_okrojony_zapis_nie_jest_dostarczeniem (__main__.Dostawa.test_okrojony_zapis_nie_jest_dostarczeniem) ... ok
+test_pelny_komentarz_rozpoznany_bez_dubla (__main__.Dostawa.test_pelny_komentarz_rozpoznany_bez_dubla) ... ok
+test_podrobiony_ack_bez_klucza (__main__.Dostawa.test_podrobiony_ack_bez_klucza)
+Inny agent na tym samym koncie zna format, ale nie zna klucza podpisu. ... ok
+test_przypadek_doroty_ta_sama_baza (__main__.Dostawa.test_przypadek_doroty_ta_sama_baza) ... ok
+test_stop_zatrzymuje_wysylke_nie_gubi (__main__.Dostawa.test_stop_zatrzymuje_wysylke_nie_gubi) ... ok
+test_utracona_baza_nic_nie_ginie (__main__.Dostawa.test_utracona_baza_nic_nie_ginie)
+Klucz zostal, baza nie: ACK rozpoznany. Nowy RESULT ma inna tresc, wiec wychodzi jawnie, zamiast byc uznanym za stary. ... ok
+test_wysylka_odrzucona_potem_dziala (__main__.Dostawa.test_wysylka_odrzucona_potem_dziala) ... ok
+test_za_dlugi_raport_dochodzi_skrocony (__main__.Dostawa.test_za_dlugi_raport_dochodzi_skrocony) ... ok
+test_zapisano_ale_odpowiedz_zginela (__main__.Dostawa.test_zapisano_ale_odpowiedz_zginela) ... ok
+test_diagnoza_naprawde_dziala (__main__.Konsola.test_diagnoza_naprawde_dziala)
+Na Windows ma przyjsc odczyt dziennika, uslug i procesow, a nie sam opis bledu. ... ok
+test_jedna_pracujaca_kopia (__main__.Konsola.test_jedna_pracujaca_kopia) ... ok
+test_zatwierdzenia_wymagaja_klawiatury (__main__.Konsola.test_zatwierdzenia_wymagaja_klawiatury) ... ok
+test_blokada_usunieta_samodzielnie (__main__.Naprawy.test_blokada_usunieta_samodzielnie) ... ok
+test_naprawa_bez_uprawnien_tylko_propozycja (__main__.Naprawy.test_naprawa_bez_uprawnien_tylko_propozycja) ... ok
+test_nieudana_zmiana_cofnieta (__main__.Naprawy.test_nieudana_zmiana_cofnieta) ... ok
+test_zabity_proces_zmiana_gotowa (__main__.Naprawy.test_zabity_proces_zmiana_gotowa) ... ok
+test_zabity_proces_zmiana_uszkodzona (__main__.Naprawy.test_zabity_proces_zmiana_uszkodzona) ... ok
+test_raport_dla_doroty (__main__.Raport.test_raport_dla_doroty) ... ok
+test_niebezpieczny_kod_nie_uruchomiony_bez_przegladu (__main__.Samorozwoj.test_niebezpieczny_kod_nie_uruchomiony_bez_przegladu) ... ok
+test_pelny_cykl (__main__.Samorozwoj.test_pelny_cykl) ... ok
+test_podmiana_po_instalacji (__main__.Samorozwoj.test_podmiana_po_instalacji) ... ok
+test_zly_wynik_testu (__main__.Samorozwoj.test_zly_wynik_testu) ... ok
+test_zmiana_po_tescie_uniewaznia (__main__.Samorozwoj.test_zmiana_po_tescie_uniewaznia) ... ok
+test_ack_i_wynik_bez_dubli (__main__.Skrzynka.test_ack_i_wynik_bez_dubli) ... ok
+test_to_samo_id_inna_tresc_nie_wykonane (__main__.Skrzynka.test_to_samo_id_inna_tresc_nie_wykonane) ... ok
+test_uszkodzona_wiadomosc_nie_zatrzymuje (__main__.Skrzynka.test_uszkodzona_wiadomosc_nie_zatrzymuje) ... ok
+test_stop_przed (__main__.Stop.test_stop_przed) ... ok
+test_stop_w_trakcie_nie_zaczyna_kolejnej (__main__.Stop.test_stop_w_trakcie_nie_zaczyna_kolejnej) ... ok
+test_kontrolny_czeka_na_jednorazowa_zgode (__main__.Tryby.test_kontrolny_czeka_na_jednorazowa_zgode) ... ok
+test_niski_nic_nie_zmienia (__main__.Tryby.test_niski_nic_nie_zmienia) ... ok
+test_pelny_w_granicach (__main__.Tryby.test_pelny_w_granicach) ... ok
+test_wiadomosc_nie_podnosi_uprawnien (__main__.Tryby.test_wiadomosc_nie_podnosi_uprawnien) ... ok
+test_wygasla_sesja_to_niski (__main__.Tryby.test_wygasla_sesja_to_niski) ... ok
+test_wyjscie_poza_zakres (__main__.Tryby.test_wyjscie_poza_zakres) ... ok
+
+----------------------------------------------------------------------
+Ran 72 tests in 27.065s
+
+OK

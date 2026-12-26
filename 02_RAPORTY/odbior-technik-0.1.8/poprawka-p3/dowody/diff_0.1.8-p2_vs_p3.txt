@@ -1,0 +1,67 @@
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p2/technik/technik.py p3/technik/technik.py
+--- p2/technik/technik.py	2026-12-26 22:51:21.427539028 +0000
++++ p3/technik/technik.py	2026-12-26 23:16:07.580467795 +0000
+@@ -9,7 +9,7 @@
+ import argparse, ast, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+ from pathlib import Path
+ 
+-WERSJA = "0.1.8-p2"
++WERSJA = "0.1.8-p3"
+ TU = Path(__file__).resolve().parent
+ TRYBY = ("NISKI", "KONTROLNY", "PELNY")
+ # stan zadania -> (typ wiadomosci, kolor, status slowny, domyslny nastepny krok)
+@@ -488,6 +488,14 @@
+     def log(self, zdarzenie, **d):
+         self.db.execute("INSERT INTO dziennik(czas,zdarzenie,dane) VALUES(?,?,?)", (self.teraz(), zdarzenie, kanon(d)))
+ 
++    def zamknij(self):
++        """0.1.8-p3: zwalnia polaczenia do stan.db i praca.lock. Bez tego Windows nie usunie katalogu (PermissionError)."""
++        for nazwa in ("_blokada", "db"):
++            pol = getattr(self, nazwa, None)
++            if pol is not None:
++                with contextlib.suppress(sqlite3.Error):
++                    pol.close()
++
+     def wylacznosc(self):
+         """Jedna pracujaca kopia. Blokada znika sama po awarii procesu."""
+         self._blokada = sqlite3.connect(self.dane / "praca.lock", isolation_level=None, timeout=0)
+@@ -1009,6 +1017,13 @@
+     else:
+         skrz = SkrzynkaFolder(Path(a.dane) / "skrzynka")
+     t = Technik(a.dane, skrz)
++    try:
++        return _polecenie(a, t)
++    finally:
++        t.zamknij()
++
++
++def _polecenie(a, t):
+     if a.cmd in ("wznow", "sesja", "zgoda", "testuj", "zainstaluj", "wycofaj", "przywroc") and not prawdziwa_konsola():
+         sys.exit("BLOCKED: to polecenie wymaga czlowieka przy klawiaturze")
+     if a.cmd in ("raz", "petla"):
+Only in p3/technik/testy: test_regresja_p3.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p2/technik/testy/test_technik.py p3/technik/testy/test_technik.py
+--- p2/technik/testy/test_technik.py	2026-12-26 22:50:59.423955557 +0000
++++ p3/technik/testy/test_technik.py	2026-12-26 23:15:28.988793154 +0000
+@@ -16,7 +16,7 @@
+         self.t = T.Technik(self.r / "dane", self.s)
+ 
+     def tearDown(self):
+-        self.t.db.close(); self._t.cleanup(); faulthandler.cancel_dump_traceback_later()
++        self.t.zamknij(); self._t.cleanup(); faulthandler.cancel_dump_traceback_later()  # 0.1.8-p3: zwalnia tez praca.lock
+ 
+     def zlec(self, mid, um, **args):
+         (self.s.we / f"{mid}.json").write_text(json.dumps(
+@@ -230,8 +230,9 @@
+         self.zlec("m1", "diagnoza_systemu"); self.t.przebieg()
+         st, w = self.stan("m1"); self.assertEqual(st, "WYKONANE", w)
+         self.assertGreater(w["wynik"]["dysk_wolne_proc"], 0)
+-        if sys.platform == "win32":
+-            self.assertEqual(set(w["wynik"]["windows"]), {"bledy", "uslugi", "procesy"}, w["wynik"]["windows"])
++        if sys.platform == "win32":  # 0.1.8-p3: kontrakt ma 4 pola (czasy_s obowiazkowe) i spojnosc czasow
++            self.assertEqual(set(w["wynik"]["windows"]), {"bledy", "uslugi", "procesy", "czasy_s"}, w["wynik"]["windows"])
++            self.assertIsNone(T.sprawdz_wynik_diagnozy({"typ": "RESULT", "wynik": w}, windows=True))
+ 
+     def test_jedna_pracujaca_kopia(self):
+         self.t.wylacznosc()
+diff exit=1 (1=roznice)
