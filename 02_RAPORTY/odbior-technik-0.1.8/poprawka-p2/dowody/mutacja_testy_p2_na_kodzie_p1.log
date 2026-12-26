@@ -1,0 +1,75 @@
+........EEFFF.F............
+======================================================================
+ERROR: test_bardzo_duze_liczby_bez_wyjatku (__main__.SpojnoscPomiarow.test_bardzo_duze_liczby_bez_wyjatku) (<subtest>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/testy/test_regresja_018.py", line 167, in test_bardzo_duze_liczby_bez_wyjatku
+    p = T.sprawdz_wynik_diagnozy(raport, windows=True)
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/technik.py", line 147, in sprawdz_wynik_diagnozy
+    if problem := sprawdz_czasy(win):
+                  ~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/technik.py", line 123, in sprawdz_czasy
+    if not all(czas_poprawny(v) for v in c.values()):
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/technik.py", line 123, in <genexpr>
+    if not all(czas_poprawny(v) for v in c.values()):
+               ~~~~~~~~~~~~~^^^
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/technik.py", line 114, in czas_poprawny
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and 0 <= x <= LIMIT_POWERSHELL_S
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_bardzo_duze_liczby_bez_wyjatku (__main__.SpojnoscPomiarow.test_bardzo_duze_liczby_bez_wyjatku) (<subtest>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/testy/test_regresja_018.py", line 167, in test_bardzo_duze_liczby_bez_wyjatku
+    p = T.sprawdz_wynik_diagnozy(raport, windows=True)
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/technik.py", line 149, in sprawdz_wynik_diagnozy
+    if not czas_poprawny(w.get("powershell_s")):
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/technik.py", line 114, in czas_poprawny
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and 0 <= x <= LIMIT_POWERSHELL_S
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+FAIL: test_niekompletny_zestaw_odrzucony (__main__.SpojnoscPomiarow.test_niekompletny_zestaw_odrzucony) (c={'import': 0.1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/testy/test_regresja_018.py", line 149, in test_niekompletny_zestaw_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(c), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_niekompletny_zestaw_odrzucony (__main__.SpojnoscPomiarow.test_niekompletny_zestaw_odrzucony) (c={'import': 0.1, 'dziennik': 0.2, 'uslugi': 0.3})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/testy/test_regresja_018.py", line 149, in test_niekompletny_zestaw_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(c), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_procedura_bez_wariantu_github (__main__.SpojnoscPomiarow.test_procedura_bez_wariantu_github)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/testy/test_regresja_018.py", line 189, in test_procedura_bez_wariantu_github
+    self.assertNotIn("zalecany jako pierwszy", tekst.lower())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'zalecany jako pierwszy' unexpectedly found in '# propozycja próby windows (tryb niski)\n\n**stan 26.12.2026 (0.1.8-p1):** paczka po audycie doroty. próba nie jest wykonana. wymagane: niezależny odbiór 0.1.8-p1 i zgoda tomka. wariant b (asus) dopiero po zaliczeniu wariantu a.\n\n**kryterium zaliczenia (0.1.8-p1):** `instaluj.cmd` krok 3/4 i `zadanie_testowe.cmd` kończą się zaliczone tylko wtedy, gdy `sprawdz_zaliczenia_proby` przechodzi: poprawna treść result, `windows.czasy_s` z kluczami i wartościami 0–50 s, `powershell_s` 0–50 s i **poniżej 10 s**. każdy inny wynik → niezaliczone.\n**stan wcześniejszy (0.1.6):** wariant a zablokowany: run 51457861109 nie wystartował, komunikat github o nieudanych płatnościach lub limicie wydatków. brak wyniku z asus-a w dowodach na dysku. dla 0.1.6 te same kroki; dodatkowo w wyniku kroku 4 sprawdzić `powershell_s` (cel: poniżej 10 s) i `windows.czasy_s`.\n\nstatus: wariant a uruchomiony 23.12.2026 za zgodą tomka na testy w izolacji. wersja 0.1.3 nie przeszła. wyniki kolejnych wersji są w karcie github #16. wariant b nieuruchomiony. stop pozostaje w mocy.\n\n**korekta względem 0.1.2:** windows sandbox odpada, jeśli asus ma windows home. microsoft podaje, że ta edycja nie jest obsługiwana. edycja według wcześniejszej inwentaryzacji: windows 11 home insider, do potwierdzenia.\n\n| wariant | dotyka asus-a | uwagi |\n|---|---|---|\n| a. jednorazowy windows w chmurze (github actions) | nie | zalecany jako pierwszy. zużywa miesięczny limit konta. wymaga zgody na uruchomienie runnera i umieszczenia paczki w repo. to windows server, więc sprawdza kod na windows, ale nie asus-a. |\n| b. maszyna wirtualna na asus-ie | tak | wymaga instalacji programu i obrazu windows. dopiero po a i osobnej zgodzie. |\n\n**aktualizacja 0.1.5:** tomek zlecił instalację i uruchomienie 23.12.2026 o 23:00. droga na asus-ie: `instaluj.cmd`, tryb niski, skrzynka folderowa.\n\n**granice próby w chmurze:** uprawnienia zadania tylko do odczytu, bez sekretów, bez `--publikuj`, bez sesji kontrolny i pełny, ręczny start, limit 10 minut.\n\n**kroki:** 1) sha-256 paczki i manifest. 2) `testy\\test_technik.py`. 3) `testy\\test_zabicia.py odczyt` i `zmiana`. 4) jedno zadanie `diagnoza_systemu` ze skrzynki folderowej. 5) `stop`, kolejne zadanie, sprawdzenie, że nic nie ruszyło. 6) logi i sha-256 do odbioru.\n\n**zaliczenie:** wszystkie testy przechodzą, dokładnie jeden ack i jeden result, żadnej zmiany poza folderem danych, stop działa. inny wynik: wstrzymane.\n\nźródła:\nhttps://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/\nhttps://docs.github.com/en/billing/concepts/product-billing/github-actions\nhttps://docs.github.com/en/billing/reference/product-usage-included\n'
+
+======================================================================
+FAIL: test_sprzeczne_pomiary_odrzucone (__main__.SpojnoscPomiarow.test_sprzeczne_pomiary_odrzucone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut2/technik/testy/test_regresja_018.py", line 154, in test_sprzeczne_pomiary_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(c, ps=1.5), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.013s
+
+FAILED (failures=4, errors=2)

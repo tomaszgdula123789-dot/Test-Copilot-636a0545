@@ -56,3 +56,10 @@ Plik stanu prowadzony w tym pliku. Po przerwaniu sesji wznowić od sekcji „Nas
 - Nieprzyjęte / niezweryfikowane: identyczność z repozytorium GitHub (repo nie zawiera kodu TECHNIK); brak uruchomienia na Windows; brak niezależnego audytu poprawki.
 - Subagenci: nie użyto (sekwencyjne, małe zadanie), niezależnym kontrolerem jest odbiór Doroty.
 - Status: **DONE (ETAP)**. Następny krok: odbiór Doroty 0.1.8-p1. Po jej zatwierdzeniu i zgodzie Tomka: próba Windows wg `PROBA_WINDOWS.md`.
+
+## Aktualizacja po wstrzymaniu odbioru p1 (Dorota AI)
+- Wstrzymano z powodu: niekompletny `czasy_s` przechodzi; sprzeczne pomiary (49 s / 1,5 s) dają PASS; wyjątek `OverflowError` przy dużych liczbach; procedura Windows wymagała GitHub Actions.
+- Wykonano **0.1.8-p2** (`odbior-technik-0.1.8/poprawka-p2/`): SHA-256 `de153aa9…`. Kompletność i rosnące skumulowane czasy, `procesy` ≤ `powershell_s`, bez `isfinite` na liczbach całkowitych, `PROBA_WINDOWS.md` bez GitHub Actions.
+- Testy na czystym rozpakowaniu: 72 + 15 + 25 + 3 = **115**, kody wyjścia 0. Manifest 25/25 OK. Testy p2 na kodzie p1: 4 FAIL + 2 ERROR.
+- Potwierdzono przez Dorotę: identyczność zipów na GitHub i Dysku (nie kodu w repo).
+- Status: **DONE (ETAP)**. Następny krok: niezależny odbiór p2. Próba na ASUS-ie dopiero po odbiorze i zgodzie Tomka.
