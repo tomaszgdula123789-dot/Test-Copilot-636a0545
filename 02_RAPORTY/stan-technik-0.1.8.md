@@ -1,0 +1,49 @@
+# Stan: KOPARKA Technik 0.1.8 (KOP-TECH-01) — zlecenie KOP-TECH-FINAL-01 v3
+
+Data sporządzenia: 2026-12-26 (UTC). Koordynacja: ChatGPT (koordynator), Codex (wykonawca ASUS), Claude (analityk/audytor).
+Status na dziś: **DONE (ETAP)** — przygotowanie paczki i testy wykonalne bez ASUS-a zakończone. Gotowość do odbioru niezależnego: patrz `odbior-technik-0.1.8/`. FINAL-DONE nie jest osiągnięte (wymaga próby Windows i odbioru).
+
+## Ukończone zadania
+1. Odszukano paczkę 0.1.8 na Dysku: `KOP-TECH-01_Technik_v0.1.8.zip`, id `1EqiBU5XwEEJEM3zFxDpX9Moq00ZxN3-y`, 57833 B.
+2. Pobrano paczkę bazową 0.1.7 (id `12kuRlDs9VWCiXW3jBKOeHkN-jw-bk-0J`) i zweryfikowano SHA-256 — zgodne z deklaracją.
+3. Zweryfikowano manifest 0.1.8 (26 pozycji, `sha256sum -c` exit 0, brak plików spoza manifestu) i manifest 0.1.7 (24 pozycje, exit 0).
+4. Przegląd zmian 0.1.7 → 0.1.8 (`odbior-technik-0.1.8/dowody/diff_0.1.7_vs_0.1.8.txt`).
+5. Uruchomiono testy wymagane przez zlecenie (surowe logi, kody wyjścia — `odbior-technik-0.1.8/dowody/uruchomienie_testow.log`).
+6. Zweryfikowano, że skrót wbudowanej umiejętności `diagnoza_systemu` (`47b86e82…`) jest zgodny z `sha_folderu()` programu.
+7. Sprawdzono, że poprawki L i M z README 0.1.8 są w kodzie umiejętności (`umiejetnosci/diagnoza_systemu/kod.py`: `ocen_powershell`, `typy_wyniku_ok`, `stderr_czysty`) i pokryte testami.
+8. Sprawdzono zmianę w `test_regresja_017.py`: jedyna zmiana to dodanie `czasy_s` do fixture „dobry”. Oryginalny fixture 0.1.7 nie przechodzi na kodzie 0.1.8 (1 FAIL), więc zmiana wynika z nowej reguły M.
+9. Przygotowano pakiet do odbioru i przekazanie: `odbior-technik-0.1.8/`.
+
+## Wyniki testów (Linux, Python 3.13.18)
+| Plik | Wymagane | Wynik | Kod wyjścia |
+|---|---|---|---|
+| test_technik.py | 72 | 72 OK | 0 |
+| test_regresja_017.py | 15 | 15 OK | 0 |
+| test_regresja_018.py | 11 | 11 OK | 0 |
+| test_diagnoza_srodowisko.py | 3 | 3 OK | 0 |
+| **Razem** | **101** | **101 OK** | — |
+
+Brak pominięć (`skip`/`xfail`) w testach i logach. Pytest w trybie `-q` także: 101 passed.
+
+## Dowody (SHA-256)
+- Paczka 0.1.8: `b1f2a6e47d3f331a4203c09c5fe6edc86269ced43c813389c24a340f5bc31c46` (policzone lokalnie).
+- Paczka 0.1.7: `e02f8c76f78625f2fd6b021c14d80a3307521fc0aa4001a5a77e75e19c353de2` (zgodne z deklaracją).
+- Dokument przekazania 0.1.7 (`…przekazanie_do_odbioru_2026-12-26.md`): `759ee3a5…`.
+
+## Aktywne blokady
+- **B1 — dostęp do ASUS-a:** z tej sesji brak dostępu do fizycznego ASUS-a z Windows. Próba Windows nie została wykonana.
+- **B2 — brak niezależnego audytu:** przygotowanie wykonał Claude. Zgodnie z zasadą „nie audytuj własnej pracy” wynik wymaga odbioru przez innego agenta (Dorota AI). Brak tej weryfikacji = brak READY-FOR-ASUS.
+- **B3 — brak dowodów 0.1.8 na Dysku:** na Dysku jest `DOWODY_0.1.7` (`1Y7tmdn4…`), ale brak `DOWODY_0.1.8` i brak odpowiedniego dokumentu przekazania. Dokument przekazania dla 0.1.8 przygotowano lokalnie (`odbior-technik-0.1.8/PRZEKAZANIE_ODBIOR_0.1.8.md`), nie wysłano go.
+- **B4 — zgodność z repozytorium GitHub NIEZWERYFIKOWANA:** repo `Test-Copilot-636a0545` w sesji zawiera tylko `test-copilot.txt` i `.vscode/launch.json`; nie ma w nim kodu TECHNIK. Brak dostępu do karty GitHub #16.
+
+## Brakujące / niezweryfikowane
+- Testy Windows, `test_zabicia.py`, `instaluj.py` (krok 4/4), `ZADANIE_TESTOWE.cmd`, pomiary czasu PowerShell (cel < 10 s): **NIE URUCHOMIONO** — wymagają Windows.
+- Przyczyna usterki I (21–37 s w diagnostyce PowerShell): NIEZWERYFIKOWANA.
+- Nie wykryto nowych, potwierdzonych usterek w tym przebiegu. Nie prowadzono pełnego audytu bezpieczeństwa.
+- Subagenci: nie uruchomiono (brak realnej potrzeby równoległej; sekwencyjne zadanie wykonano inline). Rola Recenzenta NIE została obsadzona przez osobnego agenta — stąd B2.
+
+## Następny krok
+Jeden konkretny krok, który odblokowuje następny etap: **niezależny odbiór paczki 0.1.8 przez Dorotę AI** wg `odbior-technik-0.1.8/PRZEKAZANIE_ODBIOR_0.1.8.md` (sprawdzenie SHA-256 i manifestu, powtórzenie testów na czystej kopii, decyzja o READY-FOR-ASUS). Dopiero po tym: zgoda Tomka na próbę Windows na ASUS-ie (wariant B wg `PROBA_WINDOWS.md`).
+
+## Ciągłość
+Plik stanu prowadzony w tym pliku. Po przerwaniu sesji wznowić od sekcji „Następny krok”; wszystkie dowody są w `odbior-technik-0.1.8/dowody/`.

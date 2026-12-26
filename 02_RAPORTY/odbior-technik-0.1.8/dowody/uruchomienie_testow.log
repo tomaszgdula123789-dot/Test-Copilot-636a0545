@@ -1,0 +1,30 @@
+Srodowisko: Linux 6.18.44-fc-v5705, Python 3.13.18
+Katalog: x018/technik (rozpakowana paczka 0.1.8, manifest OK)
+
+$ python3 testy/test_technik.py
+EXIT_CODE=0
+Ran 72 tests in 23.632s
+OK
+
+$ python3 testy/test_regresja_017.py
+EXIT_CODE=0
+Ran 15 tests in 0.448s
+OK
+
+$ python3 testy/test_regresja_018.py
+EXIT_CODE=0
+Ran 11 tests in 0.005s
+OK
+
+$ python3 testy/test_diagnoza_srodowisko.py
+EXIT_CODE=0
+Ran 3 tests in 0.005s
+OK
+
+Suma testow: 101
+
+SHA-256 plikow testowych (paczka 0.1.8):
+5bb17710b999d79e53dee1810dbc3c74a9186aaeaaf4d57b3be6b202fd1edfd1  testy/test_technik.py
+8006960f4c30f9da1a6c1d4c2d7b85869b40090030eb227339602caba2da2fe5  testy/test_regresja_017.py
+697b04ef9b0d3876df2f6e5d867992c463d04a43431ccd97677b4e48ee9a6c46  testy/test_regresja_018.py
+b2ed255f9b3fa4bd6616ec3abfd865a6db7e6c980c33a304d5a6114dedc1cca6  testy/test_diagnoza_srodowisko.py
