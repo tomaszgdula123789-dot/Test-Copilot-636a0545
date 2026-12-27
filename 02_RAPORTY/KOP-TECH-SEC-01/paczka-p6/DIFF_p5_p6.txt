@@ -1,0 +1,251 @@
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p5r2/technik/podpisujacy.py p6/technik/podpisujacy.py
+--- p5r2/technik/podpisujacy.py	2026-12-27 01:26:38.314154400 +0000
++++ p6/technik/podpisujacy.py	2026-12-27 01:43:01.294523680 +0000
+@@ -21,6 +21,7 @@
+ 
+ MAX_BAJTOW = 60000
+ ID_RE = re.compile(r"[0-9a-f]{64}")
++OP_NONCE_RE = re.compile(r"([0-9a-f]{64})(?:-[0-9a-f]{16})?")  # p6 (3): zuzycie z opcjonalnym losowym przyrostkiem
+ # P4-01: podpis tylko dla typow, ktore rdzen faktycznie wysyla (zob. technik.py: kolejkuj/_odmow/RAPORT)
+ TYPY_DOZWOLONE = {"ACK", "RESULT", "PYTANIE", "BLOCKED", "PROPOZYCJA", "ODRZUCONE", "KONFLIKT"}
+ 
+@@ -52,7 +53,7 @@
+         return "za duze"
+     try:
+         w = json.loads(bajty.decode("utf-8"))
+-    except (ValueError, UnicodeDecodeError):
++    except (ValueError, UnicodeDecodeError, RecursionError):  # p6 (5): zbyt gleboko zagniezdzony JSON = odrzucenie, nie awaria
+         return "nie JSON"
+     if not (isinstance(w, list) and len(w) == 2 and isinstance(w[0], str) and w[0].startswith("github:")):
+         return "format"
+@@ -109,9 +110,11 @@
+     znane = set(rejestr.read_text(encoding="ascii").split()) if rejestr.exists() else set()
+     nowe = dup = 0
+     for req in sorted(zuzycia.glob("*.req")):
+-        op = req.stem
++        nazwa = req.stem  # p6 (3): <op> albo <op>-<nonce>; odpowiedz nosi ta sama nazwe, rejestr liczy sie po <op>
++        m = OP_NONCE_RE.fullmatch(nazwa)
++        op = m.group(1) if m else ""
+         try:
+-            if not ID_RE.fullmatch(op) or req.stat().st_size > 200:
++            if not m or req.stat().st_size > 200:
+                 req.unlink(missing_ok=True); continue
+             if op in znane:
+                 wynik, dup = "dup", dup + 1
+@@ -120,9 +123,9 @@
+                 with os.fdopen(fd, "a", encoding="ascii") as f:
+                     f.write(op + "\n"); f.flush(); os.fsync(f.fileno())
+                 znane.add(op); wynik, nowe = "ok", nowe + 1
+-            tmp = odp / f"{op}.tmp"
++            tmp = odp / f"{nazwa}.tmp"
+             tmp.write_text(wynik, encoding="ascii")
+-            os.replace(tmp, odp / f"{op}.{wynik}")
++            os.replace(tmp, odp / f"{nazwa}.{wynik}")
+             req.unlink(missing_ok=True)
+         except OSError:
+             continue
+@@ -136,8 +139,8 @@
+     x = sub.add_parser("uruchom"); x.add_argument("--klucz", required=True); x.add_argument("--zadania", required=True)
+     x.add_argument("--odpowiedzi", required=True)
+     x.add_argument("--cel", action="append", required=True, help="dozwolony cel, np. github:owner/repo#karta (P4-01)")
+-    x.add_argument("--zuzycia", default=None, help="katalog zuzyc (P4-03); z rejestrem --rejestr")
+-    x.add_argument("--rejestr", default=None)
++    x.add_argument("--zuzycia", required=True, help="katalog zuzyc (P4-03); wymagany (p6)")
++    x.add_argument("--rejestr", required=True, help="rejestr zuzyc, tylko dopisywanie; wymagany (p6)")
+     x.add_argument("--co", type=float, default=1.0); x.add_argument("--jednorazowo", action="store_true")
+     a = p.parse_args()
+     if a.cmd == "init":
+@@ -146,9 +149,13 @@
+         return
+     klucz = wczytaj_klucz(a.klucz)
+     while True:
+-        podp, odrz = obsluz(a.zadania, a.odpowiedzi, klucz, dozwolone_cele=set(a.cel))
+-        if a.zuzycia and a.rejestr:
++        try:
++            podp, odrz = obsluz(a.zadania, a.odpowiedzi, klucz, dozwolone_cele=set(a.cel))
+             obsluz_zuzycia(a.zuzycia, a.rejestr)
++        except Exception as e:  # p6 (5): blad jednego obiegu nie zabija podpisujacego; zapis do logu
++            print(json.dumps({"blad_obiegu": type(e).__name__}), flush=True)
++            time.sleep(a.co)
++            continue
+         print(json.dumps({"podpisane": podp, "odrzucone": odrz}), flush=True)
+         if a.jednorazowo:
+             return
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p5r2/technik/technik.py p6/technik/technik.py
+--- p5r2/technik/technik.py	2026-12-27 01:32:07.911400467 +0000
++++ p6/technik/technik.py	2026-12-27 01:43:01.294886465 +0000
+@@ -9,7 +9,7 @@
+ import argparse, ast, base64, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+ from pathlib import Path
+ 
+-WERSJA = "0.1.8-p5"
++WERSJA = "0.1.8-p6"
+ TU = Path(__file__).resolve().parent
+ TRYBY = ("NISKI", "KONTROLNY", "PELNY")
+ # stan zadania -> (typ wiadomosci, kolor, status slowny, domyslny nastepny krok)
+@@ -146,6 +146,8 @@
+                     ("th32OwnerProcessID", wintypes.DWORD), ("tpBasePri", wintypes.LONG), ("tpDeltaPri", wintypes.LONG),
+                     ("dwFlags", wintypes.DWORD)]
+     k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
++    k32.OpenThread.restype = wintypes.HANDLE            # p6 (7): bez restype ctypes zwraca c_int i obcina uchwyt/bledy
++    k32.ResumeThread.restype = wintypes.DWORD           # p6 (7): blad = 0xFFFFFFFF, teraz wykrywalny
+     snap = k32.CreateToolhelp32Snapshot(0x4, 0)  # TH32CS_SNAPTHREAD
+     if not snap or snap == ctypes.c_void_p(-1).value:  # INVALID_HANDLE_VALUE
+         raise RuntimeError("Toolhelp32: brak migawki watkow")
+@@ -155,7 +157,7 @@
+         ok = k32.Thread32First(snap, ctypes.byref(wpis))
+         while ok:
+             if wpis.th32OwnerProcessID == pid:
+-                h = k32.OpenThread(0x0002, False, wpis.th32ThreadID)  # THREAD_SUSPEND_RESUME
++                h = k32.OpenThread(0x0002, False, wpis.th32ThreadID)  # THREAD_SUSPEND_RESUME (p6 (7): restype ustawiony ponizej)
+                 if not h or k32.ResumeThread(h) == 0xFFFFFFFF:
+                     if h:
+                         k32.CloseHandle(h)
+@@ -554,18 +556,18 @@
+         if not re.fullmatch(r"[0-9a-f]{64}", op):
+             raise ValueError("zly identyfikator zuzycia")
+         self.zadania.mkdir(parents=True, exist_ok=True)
+-        # P4-03: przestarzala odpowiedz (np. .ok z poprzedniego zuzycia) nie moze zostac uznana za nowa
+-        for stara in (self.odpowiedzi / f"{op}.ok", self.odpowiedzi / f"{op}.dup"):
+-            stara.unlink(missing_ok=True)
+-        req = self.zadania / f"{op}.req"
++        # p6 (3): kazde zadanie ma losowy przyrost <nonce>; odpowiedz dotyczy tylko tego zadania.
++        # RUN niczego nie usuwa (macierz NTFS: RUN bez prawa usuwania w odpowiedziach).
++        nazwa = f"{op}-{secrets.token_hex(8)}"
++        req = self.zadania / f"{nazwa}.req"
+         tmp = req.with_name(req.name + ".part")
+         tmp.write_text(op, encoding="ascii")
+         os.replace(tmp, req)
+         koniec = time.time() + self.limit_s
+         while time.time() < koniec:
+-            if (self.odpowiedzi / f"{op}.ok").exists():
++            if (self.odpowiedzi / f"{nazwa}.ok").exists():
+                 return True
+-            if (self.odpowiedzi / f"{op}.dup").exists():
++            if (self.odpowiedzi / f"{nazwa}.dup").exists():
+                 return False
+             time.sleep(0.2)
+         raise RuntimeError("rejestr zuzyc nie odpowiedzial w limicie czasu")
+@@ -1099,7 +1101,11 @@
+             if not mig:  # R14: brak migawki = nie wiadomo, co cofnac; zglos zamiast wyjatku w kazdym obiegu
+                 self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE", "opis": "brak migawki przerwanej zmiany", "propozycja": "przywroc recznie"})
+                 continue
+-            stan = json.loads(mig)
++            try:  # p6 (14): migawka uszkodzona = BLOCKED, nie wyjatek w kazdym obiegu
++                stan = json.loads(mig)
++            except (ValueError, TypeError, RecursionError):
++                self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE", "opis": "migawka nie jest poprawnym JSON", "propozycja": "przywroc recznie"})
++                continue
+             try:
+                 pliki, _, _ = self.wczytaj(z["umiejetnosc"])
+                 ok = self.faza(pliki, "sprawdz", args=args).get("ok") is True
+@@ -1111,7 +1117,10 @@
+             if ok:
+                 self._stan(mid, "WYKONANE", {"wynik": {"wznowiono": True}, "przed": stan})
+             else:
+-                self._cofnij(mid, pliki, args, stan, "przerwano w trakcie zmiany")
++                # p6 (1): bez automatycznego cofania z wiersza stan.db (zapisywalnego przez RUN); decyzja czlowieka
++                self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE_NIEZGODNE",
++                                            "opis": "przerwana zmiana nie przeszla sprawdzenia; nie cofnieto automatycznie",
++                                            "przed": stan, "propozycja": "decyzja czlowieka: cofnac recznie albo potwierdzic"})
+ 
+     # --- samorozwoj: PROPOZYCJA -> TEST -> ZATWIERDZENIE -> INSTALACJA ---
+     def _zapotrzebowanie(self, nazwa, args):
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p5r2/technik/testy/test_bezpieczenstwo_p4.py p6/technik/testy/test_bezpieczenstwo_p4.py
+--- p5r2/technik/testy/test_bezpieczenstwo_p4.py	2026-12-27 01:32:47.264781233 +0000
++++ p6/technik/testy/test_bezpieczenstwo_p4.py	2026-12-27 01:44:43.017991686 +0000
+@@ -3,7 +3,7 @@
+ STATUS: przygotowane, NIEWYKONANE w tym etapie (zlecenie: nie uruchamiac TECHNIKA ani testow propozycji).
+ Wykonuje niezalezny audytor. Testy K4 wymagaja konta KOP-TST i sa pomijane poza nim (zob. PROJEKT_POPRAWEK.md 7).
+ """
+-import hashlib, hmac, json, os, sqlite3, sys, tempfile, unittest
++import hashlib, hmac, json, os, sqlite3, subprocess, sys, tempfile, unittest
+ from unittest import mock
+ from pathlib import Path
+ 
+@@ -169,7 +169,7 @@
+     """Kontrola rewizji: wersja i zestaw plikow zatwierdzonych. Pelny zestaw uruchamia audytor po zmianie."""
+ 
+     def test_wersja_i_dozwolone_pliki(self):
+-        self.assertEqual(T.WERSJA, "0.1.8-p5")
++        self.assertEqual(T.WERSJA, "0.1.8-p6")
+         self.assertEqual(T.DOZWOLONE_PLIKI, {"umiejetnosc.json", "kod.py"})
+ 
+ 
+@@ -351,5 +351,59 @@
+         self.assertTrue(callable(T._wznow_watki_windows))
+ 
+ 
++class P6_Poprawki_Przegladu(unittest.TestCase):
++    """Pozycje 1, 3, 5, 6, 7 z OTWARTE_USTALENIA_p5 (rewizja p6)."""
++
++    def setUp(self):
++        self._t = tempfile.TemporaryDirectory()
++        self.r = Path(self._t.name).resolve()
++
++    def tearDown(self):
++        self._t.cleanup()
++
++    def test_wznow_niezgodne_bez_cofania(self):  # poz. 1
++        t = T.Technik(self.r / "dane", T.SkrzynkaFolder(self.r / "s", cisza_s=0), zatwierdzone=self.r / "zat")
++        t.db.execute("INSERT INTO zadania(message_id,task_id,tresc,skrot,stan,migawka,cel) VALUES('w1','T',?,'x','W_TOKU','{}','c')",
++                     (T.kanon({"umiejetnosc": "x", "argumenty": {}}),))
++        t.wczytaj = lambda nazwa: ({}, {}, "x")
++        t.faza = lambda pliki, faza, **k: {"ok": False}
++        with mock.patch.object(T.Technik, "_cofnij") as cof:
++            t._wznow()
++        cof.assert_not_called()
++        self.assertEqual(json.loads(t.db.execute("SELECT wynik FROM zadania WHERE message_id='w1'").fetchone()[0])["kod"], "WZNOWIENIE_NIEZGODNE")
++        t.zamknij()
++
++    def test_zagniezdzony_json_odrzucony_bez_wyjatku(self):  # poz. 5
++        bajty = ("[" * 10000 + "]" * 10000).encode()  # 20000 B, ponizej MAX_BAJTOW; json: RecursionError (sprawdzone)
++        self.assertEqual(P.walidacja(bajty), "nie JSON")
++
++    def test_zuzycie_z_nonce_odpowiedz_ma_ta_sama_nazwe(self):  # poz. 3
++        zuz, rej = self.r / "zuz", self.r / "rej.txt"
++        zuz.mkdir()
++        nazwa = "f" * 64 + "-" + "a" * 16
++        (zuz / f"{nazwa}.req").write_text("f" * 64, encoding="ascii")
++        self.assertEqual(P.obsluz_zuzycia(zuz, rej), (1, 0))
++        self.assertTrue((zuz / "odpowiedzi" / f"{nazwa}.ok").exists())
++
++    def test_klient_nie_usuwa_odpowiedzi(self):  # poz. 3: RUN nie ma prawa usuwania
++        zuz = self.r / "zuz2"; zuz.mkdir()
++        op = "9" * 64
++        (zuz / "odpowiedzi").mkdir()
++        (zuz / "odpowiedzi" / f"{op}-0000000000000000.ok").write_text("ok")
++        with self.assertRaises(RuntimeError):  # nowy nonce: stara odpowiedz nie pasuje, brak podpisujacego
++            T.KlientZuzycia(zuz, limit_s=0.5)(op)
++        self.assertTrue((zuz / "odpowiedzi" / f"{op}-0000000000000000.ok").exists())
++
++    def test_podpisujacy_wymaga_rejestru_zuzyc(self):  # poz. 6
++        r = subprocess.run([sys.executable, str(KOD / "podpisujacy.py"), "uruchom", "--klucz", "x", "--zadania", "y",
++                            "--odpowiedzi", "z", "--cel", "github:a/b#1"], capture_output=True, text=True)
++        self.assertEqual(r.returncode, 2, r.stderr)
++
++    def test_resumethread_ma_restype(self):  # poz. 7 (tekst zrodla; wykonanie tylko na Windows)
++        zrodlo = (KOD / "technik.py").read_text(encoding="utf-8")
++        self.assertIn("k32.ResumeThread.restype = wintypes.DWORD", zrodlo)
++        self.assertIn("k32.OpenThread.restype = wintypes.HANDLE", zrodlo)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p5r2/technik/testy/test_technik.py p6/technik/testy/test_technik.py
+--- p5r2/technik/testy/test_technik.py	2026-12-27 01:26:07.372162720 +0000
++++ p6/technik/testy/test_technik.py	2026-12-27 01:44:02.801300554 +0000
+@@ -159,8 +159,10 @@
+         self._zabij("0"); self.assertEqual(self.stan("m1")[0], "WYKONANE")
+ 
+     def test_zabity_proces_zmiana_uszkodzona(self):
+-        self._zabij("1"); self.assertEqual(self.stan("m1")[1]["kod"], "COFNIETO")
+-        self.assertEqual(self.plik.read_text(), '{"a": 1}')
++        # p6 (poz. 1 przegladu): po przerwaniu zmiany wznowienie NIE cofa automatycznie z wiersza stan.db
++        # (zapisywalnego przez RUN). Wynik BLOCKED, plik zostaje do decyzji czlowieka.
++        self._zabij("1"); self.assertEqual(self.stan("m1")[1]["kod"], "WZNOWIENIE_NIEZGODNE")
++        self.assertEqual(self.plik.read_text(), '{zepsute')
+ 
+ 
+ class Samorozwoj(Baza):
+diff exit=1 (1=roznice)
