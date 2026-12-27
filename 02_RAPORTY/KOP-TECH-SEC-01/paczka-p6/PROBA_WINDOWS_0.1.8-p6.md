@@ -62,7 +62,7 @@ Przed krokiem zapisać bieżące ACL (`icacls <ścieżka> > dowody\acl_przed_<na
 2. Sprawdzić brak `__pycache__` i plików `*.pyc` w `program\` i `zatwierdzone\` (K1). Obecność = STOP.
 3. Zainicjować klucz podpisu **tylko** kontem KOP-SIG: `py podpisujacy.py init --klucz C:\KOPARKA\podpis\podpis.key`. Nie czytać ani nie kopiować zawartości klucza.
 4. Zainicjować zatwierdzenia kontem ADMIN: `py technik.py --rola admin --dane C:\KOPARKA\run --zatwierdzone C:\KOPARKA\zatwierdzone status`.
-5. Uruchomić podpisującego kontem KOP-SIG: `py podpisujacy.py uruchom --klucz ... --zadania C:\KOPARKA\run\podpis\zadania --odpowiedzi C:\KOPARKA\run\podpis\odpowiedzi`. Kolejność: najpierw podpisujący, potem RUN (RUN bez podpisującego nie publikuje).
+5. Uruchomić podpisującego kontem KOP-SIG (przed rolą RUN; RUN bez podpisującego nie publikuje, a bez rejestru zużyć nie zmienia): `py podpisujacy.py uruchom --klucz C:\KOPARKA\podpis\podpis.key --zadania C:\KOPARKA\run\podpis\zadania --odpowiedzi C:\KOPARKA\run\podpis\odpowiedzi --cel github:<wlasciciel>/<repo>#<karta> --zuzycia C:\KOPARKA\run\podpis\zuzycia --rejestr C:\KOPARKA\podpis\rejestr_zuzyc.txt`. Wszystkie argumenty są wymagane. Błąd obiegu kończy się kodem 1 przy `--jednorazowo`.
 6. Uruchomić wykonanie kontem KOP-RUN: `py technik.py --rola run --dane C:\KOPARKA\run --zatwierdzone C:\KOPARKA\zatwierdzone raz`. Zapisać wynik.
 7. Testy wbudowane (bez powtarzania zaliczonych; nowe K1–K9 w zakresie): uruchomić na kopii, w katalogu KOP-TST, z zapisem kodu wyjścia.
 8. Zadanie testowe `diagnoza_systemu` przez skrzynkę wejściową (zleceniodawca z prawem zapisu do `run\skrzynka\wejscie`). Oczekiwane: jeden ACK, jeden RESULT, cztery pola czasów skumulowanych niemalejących, `powershell_s` < 10 s.
@@ -88,10 +88,10 @@ Przed krokiem zapisać bieżące ACL (`icacls <ścieżka> > dowody\acl_przed_<na
 - **Brak izolacji sieciowej testów.** AppContainer bez zdolności sieciowych to następny etap, po sprawdzeniu wsparcia wersji Windows. Zapora nie jest zmieniana w tej próbie.
 - **TOCTOU:** kod umiejętności czytany raz, skrót liczony z tych samych bajtów, wykonanie z bajtów (nie ze ścieżki). Zmiana na dysku po odczycie nie wpływa na wykonanie (K3).
 - **Bytecode:** katalogi z `__pycache__` i pliki `.pyc` są odrzucane (K1). Uruchomienia testów muszą używać `-B` albo `sys.dont_write_bytecode`.
-- **Kody zgody:** 16 znaków (64 bity) operacji; zgoda jednorazowa, zużywana w `stan.db` przy starcie zmiany (K5, K6).
+- **Kody zgody:** 16 znaków (64 bity) operacji; zgoda jednorazowa, zużywana przez rejestr podpisującego tuż przed mutacją (K5, K6). Lokalny zapis w `stan.db` jest tylko informacyjny.
 - **STOP:** plik w `zatwierdzone\`; zatrzymanie kontem ADMIN, zdjęcie wymaga ADMIN i klawiatury (K7).
 - **Skrzynka folderowa nie uwierzytelnia nadawcy** (`wolno()` zwraca `True`). Dostęp do zapisu do `wejscie` = prawo do zlecania. Ograniczyć ACL do zleceniodawców.
-- **Deduplikacja** działa w obrębie `stan.db`. Utrata bazy może powtórzyć zmianę; akcje nie mają klucza idempotencji.
+- **Deduplikacja zużyć** prowadzona jest przez rejestr podpisującego (`rejestr_zuzyc.txt`, tylko dopisywanie). Utrata `stan.db` nie powtarza zgody, bo rejestr jest osobny. Zmiany bez klucza idempotencji nadal mogą się powtórzyć, jeśli przerwanie nastąpi po mutacji a przed zapisem stanu — wtedy działa procedura przerwania.
 - **Plik `zatwierdzenia.db`** w trybie `mode=ro` dla RUN: zachowanie na Windows NIEZWERYFIKOWANE; audytor potwierdza, że odczyt działa, a zapis jest odrzucany.
 
 ## 7. Przerwanie i wznowienie
@@ -101,3 +101,7 @@ Przed krokiem zapisać bieżące ACL (`icacls <ścieżka> > dowody\acl_przed_<na
 
 ## 8. Dowody do odbioru
 Pełne SHA-256 (`sha256sum`), logi z kodami wyjścia, ACL przed i po, zrzut dziennika, czasy. Dane prywatne (nazwy kont, procesów, komputera, zawartość kluczy) **nie** trafiają do repozytorium.
+
+## 0e. Procedura człowieka (p6): WZNOWIENIE_NIEZGODNE i osierocone żądania
+- **WZNOWIENIE_NIEZGODNE:** po przerwanej zmianie wznowienie nie cofa samo. Wiersz zadania ma stan `BLOCKED`. Człowiek (admin, konsola) ocenia stan plików z dziennika `stan.db` (odczyt) i sam decyduje: przywrócić plik ręcznie albo potwierdzić stan. Nie wykonywać `wznow` do czasu decyzji.
+- **Osierocone żądanie zużycia** (timeout klienta po zapisie `.req`): podpisujący może zarejestrować zużycie bez skutku. Ponowne żądanie tej samej operacji dostaje `ZGODA_ZUZYTA`. To **świadomie zaakceptowany fail-closed** (decyzja do zatwierdzenia przez Tomka); naprawa wymaga markera anulowania, osobnego etapu.
