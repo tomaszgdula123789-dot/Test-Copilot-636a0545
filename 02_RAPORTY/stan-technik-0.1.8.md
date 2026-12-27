@@ -70,3 +70,11 @@ Plik stanu prowadzony w tym pliku. Po przerwaniu sesji wznowić od sekcji „Nas
 - **0.1.8-p3** (`odbior-technik-0.1.8/poprawka-p3/`): SHA-256 `6c44afd1…`. Testy 72 + 15 + 25 + 4 + 3 = **119**, kody wyjścia 0. Manifest 26/26 OK. Test regresji wykrywa ResourceWarning na p2.
 - Nie uruchamiano nowej próby na ASUS-ie. Nie wdrażano produkcyjnie.
 - Status: **DONE (ETAP)**. Następny krok: niezależny odbiór p3 przez Dorotę; ACK w PR po zgodzie Tomka.
+
+## KOP-TECH-SEC-01 — projekt poprawek po audycie niezależnym (27.12.2026)
+- Wynik: **DONE (projekt i analiza)**. Dokumenty: `02_RAPORTY/KOP-TECH-SEC-01/PROJEKT_POPRAWEK.md`, `PROBA_WINDOWS_projekt.md`, dowody w `dowody/`.
+- Najpoważniejsze ustalenia: F1 (stan, zgody i sesja w jednej bazie zapisywalnej przez konto programu); F2 (skrót pomija `__pycache__`, potwierdzone laboratorium); F3 (TOCTOU między fazami, każda faza czyta `kod.py` od nowa).
+- Zaproponowano: rozdział trzech kont (RUN / ADMIN / TEST), osobną bazę zatwierdzeń tylko do odczytu dla RUN, szablon NTFS (niezastosowany), izolację testów (konto, Job Object; AppContainer jako następny etap), kryteria K1-K9.
+- Nie wykonano: instalacji, uruchamiania TECHNIKA, testów propozycji, zmian NTFS/rejestru/kont, odczytu kluczy. Paczka 0.1.8-p3 bez zmian.
+- Niezweryfikowane na Windows: zachowanie NTFS wobec `0o600`, otwarcie bazy `mode=ro` w katalogu tylko-do-odczytu, AppContainer z Pythonem, junctions, limity Job Objects.
+- Produkcja: STOP. Próba na ASUS-ie: wymaga nowej zgody.
