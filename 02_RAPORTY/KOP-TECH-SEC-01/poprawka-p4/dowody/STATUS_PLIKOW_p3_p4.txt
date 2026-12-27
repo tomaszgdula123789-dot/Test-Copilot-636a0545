@@ -1,0 +1,84 @@
+BEZ ZMIAN  INSTALUJ.cmd
+           p3 bdb91a4ecb79f5ef57d29e56f2b661d189bd411cf87ca940ae3d2f6fe1a40607
+           p4 bdb91a4ecb79f5ef57d29e56f2b661d189bd411cf87ca940ae3d2f6fe1a40607
+ZMIENIONY  PROBA_WINDOWS.md
+           p3 978a9983ef03272eadd407f4b563135d174d394f4a72e13f79ba1d375193497b
+           p4 f5ec9f32212b5e3a28dd14d1f3e0bca0d7dcd3bf5614d53534717a9ffe1b423a
+ZMIENIONY  README.md
+           p3 39ece74ed1612c98572e47c7eaaffbaf5eb6c5e0e941511377cbfa440649e675
+           p4 20eefd99b8a47e86fb961a3b0fc775f571ff4486deed3723b5132047d51dbca4
+ZMIENIONY  instaluj.py
+           p3 5720040429aa45e1784cae63f79e0d0051c439aecbf3f91e75a40d8560ef239b
+           p4 681a52b053c3ce69c5120fe61068a0e8b368aec6efefa8559b033fc9677bdf1c
+NOWY       podpisujacy.py
+           p3 -
+           p4 d696ce28e80b4ca94acd0d1052768dd3d9e8ffc59d07143bebfa8615c0c5d1cc
+ZMIENIONY  technik.py
+           p3 96dff577f0688f17f8f333cfafa8c2bc5e0425d68078c0f8b1a690af0a6fe77d
+           p4 b7bb77d9edec8d81e59a21c88019246b6cc003e649f3dcadcaa322a7a4315ddd
+USUNIETY   testy.log
+           p3 865a38cb592ad37ed27fe451502842f5cd45091f66a9672e9ecfe9a7af41c8ab
+           p4 -
+BEZ ZMIAN  testy/atrapa_gh.py
+           p3 2ff7c85b1db4a28682baf9a0e017eb01744729acfa944d42b3c1bbf7c0cb8272
+           p4 2ff7c85b1db4a28682baf9a0e017eb01744729acfa944d42b3c1bbf7c0cb8272
+BEZ ZMIAN  testy/dowod_bledu.py
+           p3 ca1dbba7c1f6628f4837424ce481d533409f9419ecb72320f95bf9b9ea2a6da1
+           p4 ca1dbba7c1f6628f4837424ce481d533409f9419ecb72320f95bf9b9ea2a6da1
+BEZ ZMIAN  testy/dowod_niekompletny.py
+           p3 9723fe2561ed94271921ed40e91a505fe8b9005400462469e08508a6a208394c
+           p4 9723fe2561ed94271921ed40e91a505fe8b9005400462469e08508a6a208394c
+BEZ ZMIAN  testy/dowod_odczytu.py
+           p3 68a7864e28f0d72183146663e1d369b75a4185aba5f47efbfc47a65429819cc4
+           p4 68a7864e28f0d72183146663e1d369b75a4185aba5f47efbfc47a65429819cc4
+NOWY       testy/test_bezpieczenstwo_p4.py
+           p3 -
+           p4 e02b99bce8494071cd569f795035004b154ed32694d63bd31e3b0eb20ddbab6e
+ZMIENIONY  testy/test_diagnoza_srodowisko.py
+           p3 b2ed255f9b3fa4bd6616ec3abfd865a6db7e6c980c33a304d5a6114dedc1cca6
+           p4 a5e6538fa3cd84bce68a79ca8dd89c40a3209a9b0331d3cf489879c5abfad256
+ZMIENIONY  testy/test_regresja_017.py
+           p3 16155a10187b348f8650ae78875dbac212a6dd33ecd0da7ecb2fd4d68b3e1565
+           p4 ef7e3eba9b3689751c85008909529dbeb31db835a89051ce89e9c7f5164122df
+ZMIENIONY  testy/test_regresja_018.py
+           p3 656c846e4f9547d1806c38ffd80167edb342a5cbc23934b5b65bcf61ebbefe05
+           p4 a389e637ffe42c5e435b47ffadadf6829bd4e3a9f4483f8d4bd6d9c87d86d130
+ZMIENIONY  testy/test_regresja_p3.py
+           p3 315cef55c7a78f9b95a8f5b1c4a4e5d4577875c2db8200f328957af24ea6423c
+           p4 a9978792fd30ad4ee35741e0e0371978c55b57bc0221733af6668c39e460bd0d
+ZMIENIONY  testy/test_technik.py
+           p3 437f64edcd1e04424b7043e5c2d67a2a12ef8483699f029a7e3fbfba8403c6db
+           p4 29ce13a84cd0e1aee2d6653abd3d0e607951c3ee3a0e746d6618cec3bae7b86f
+BEZ ZMIAN  testy/test_zabicia.py
+           p3 f75f42a803bbf6cf94808ef16021236ad90f2458b94d2e5ef21011a447d34274
+           p4 f75f42a803bbf6cf94808ef16021236ad90f2458b94d2e5ef21011a447d34274
+BEZ ZMIAN  umiejetnosci/diagnoza_systemu/kod.py
+           p3 78fed65dc6a2b79e78532d6dd8e57c9344bd2a6027348da462e4dd73a6fd0d0f
+           p4 78fed65dc6a2b79e78532d6dd8e57c9344bd2a6027348da462e4dd73a6fd0d0f
+BEZ ZMIAN  umiejetnosci/diagnoza_systemu/umiejetnosc.json
+           p3 3b9d89d10a24ab33abff4c4d85db1a65cf51f4f12d8cf19334a9292387a774ef
+           p4 3b9d89d10a24ab33abff4c4d85db1a65cf51f4f12d8cf19334a9292387a774ef
+BEZ ZMIAN  umiejetnosci/ustaw_konfiguracje/kod.py
+           p3 8ac6a078f54847943296f7999adc0927007dac1171750c7f07476f667bcd050c
+           p4 8ac6a078f54847943296f7999adc0927007dac1171750c7f07476f667bcd050c
+BEZ ZMIAN  umiejetnosci/ustaw_konfiguracje/umiejetnosc.json
+           p3 bf64130787da42c7bdf6861f68cd9797aac946189442a9eba6a6336fd1cf2208
+           p4 bf64130787da42c7bdf6861f68cd9797aac946189442a9eba6a6336fd1cf2208
+BEZ ZMIAN  umiejetnosci/utworz_folder/kod.py
+           p3 60f6df6a38ef5a58ac4174076d282e605ddb8bdab345cf5d09a5ab7fc60f1988
+           p4 60f6df6a38ef5a58ac4174076d282e605ddb8bdab345cf5d09a5ab7fc60f1988
+BEZ ZMIAN  umiejetnosci/utworz_folder/umiejetnosc.json
+           p3 957935b939b38fb6515b4981630fa3464275aae47e2b8d4c2fcc0cf596e1fdfa
+           p4 957935b939b38fb6515b4981630fa3464275aae47e2b8d4c2fcc0cf596e1fdfa
+ZMIENIONY  uruchom.py
+           p3 d0ec92d259cfd862868a329ab7c8ac9307ec47d6db4cb695b3eaf579ae6464db
+           p4 5a7fe5e765743941be76eec594ab78a1edcab798d71359b3997f87f5174694a5
+USUNIETY   zabicia_odczyt.log
+           p3 85a66d0cf52aee651d32e4ea168f09526c4a9f3784ebe3fe1d1320b9137c77c9
+           p4 -
+USUNIETY   zabicia_zmiana.log
+           p3 4d1fa429115de53e8be987da97687025f1adbfd620c3ce85c8727afe07a49d1a
+           p4 -
+BEZ ZMIAN  zadanie_testowe.py
+           p3 8cfe5b990c7cd0f62348e3b8ef4f2e2a55e8b86b071fe89cb30caa4804901e28
+           p4 8cfe5b990c7cd0f62348e3b8ef4f2e2a55e8b86b071fe89cb30caa4804901e28

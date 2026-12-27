@@ -1,0 +1,1140 @@
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/PROBA_WINDOWS.md p4/technik/PROBA_WINDOWS.md
+--- p3/technik/PROBA_WINDOWS.md	2026-12-26 23:15:01.102871006 +0000
++++ p4/technik/PROBA_WINDOWS.md	2026-12-27 00:57:18.051916096 +0000
+@@ -1,36 +1,80 @@
+-# Procedura próby Windows na ASUS-ie (tryb NISKI) — wersja 0.1.8-p2
++# Procedura próby Windows — KOPARKA Technik 0.1.8-p4
+ 
+-**Stan:** próba NIEWYKONANA. Warunki startu: (1) niezależny odbiór paczki 0.1.8-p2 przez Dorotę AI (status ZALICZONE), (2) zgoda Tomka na izolowaną próbę na ASUS-ie.
++**STATUS: NIEWYKONANA.** Ten dokument nie zezwala na próbę. Warunki poniżej muszą być spełnione *wszystkie* i zapisane w dokumencie odbioru.
+ 
+-**Zakres.** Jedna izolowana próba, tylko na ASUS-ie, w nowym katalogu. Brak runnera GitHub, brak GitHub Actions, brak usług płatnych, brak administratora, brak zmian ustawień Windows, brak autostartu, brak YOLO, brak wyłączania zabezpieczeń. Skrzynka folderowa (bez `--publikuj`, bez karty GitHub).
++## 1. Zakres i granice
++- Jedna izolowana próba na ASUS-ie w nowym katalogu, pod kontami przygotowanymi przez administratora. Brak zmian kont, NTFS, rejestru i zabezpieczeń w czasie próby poza krokami wpisanymi w sekcji 4.
++- Bez administratora w czasie próby. Bez runnera GitHub, bez GitHub Actions, bez usług płatnych, bez autostartu, bez instalacji produkcyjnej.
++- Produkcja pozostaje w STOP. Decyzję o wdrożeniu podejmuje Tomek po niezależnym odbiorze Doroty AI.
++
++## 2. Warunki wstępne (wszystkie wymagane)
++1. Odbiór niezależny paczki 0.1.8-p4 zapisany w dokumencie odbioru (wersja, SHA-256 zip, wynik manifestu, wynik testów K1–K9 wykonany przez audytora).
++2. Manifest `MANIFEST_SHA256.txt` zgodny: `sha256sum -c` bez jednej linii innej niż `OK`.
++3. Konta utworzone przez administratora: `KOP-RUN` (wykonanie), `KOP-ADM` (konsola), `KOP-TST` (testy propozycji), `KOP-SIG` (podpisujący). Ich SID zapisane w dzienniku próby. Hasła nie trafiają do repozytorium ani do logów.
++4. Katalogi i ACL ustawione według sekcji 4 *przed* pierwszym uruchomieniem. Bez tego próba jest WSTRZYMANA: domyślny układ `dane\zatwierdzone` należy do tego samego konta co program.
++5. Zgoda Tomka na próbę z datą i godziną, zapisana w dokumencie odbioru.
++6. Dowody z poprzedniej próby (ASUS 0.1.8-p2, 27.12.2026) przeczytane przez wykonawcę. Zaliczonych testów nie powtarzać; nowe kryteria K1–K9 są w zakresie.
++
++## 3. Układ katalogów (propozycja wdrożeniowa)
++| Ścieżka | Właściciel / zapis | Odczyt | Zawartość |
++|---|---|---|---|
++| `C:\KOPARKA\program\` | ADMIN (F), RUN (RX) | RUN, ADMIN | kod programu, `uruchom.py`, `podpisujacy.py` |
++| `C:\KOPARKA\zatwierdzone\` | ADMIN (F), RUN (R) | RUN, ADMIN | `zatwierdzenia.db`, `umiejetnosci\`, `archiwum\`, `STOP` |
++| `C:\KOPARKA\run\` | RUN (M), ADMIN (R) | RUN, ADMIN | `stan.db`, `skrzynka\`, `zapotrzebowania\`, `propozycje\` (tylko odczyt dla RUN) |
++| `C:\KOPARKA\run\podpis\zadania\` | RUN (M), KOP-SIG (M) | RUN, KOP-SIG | pliki `.req` i `.sig` |
++| `C:\KOPARKA\podpis\` | KOP-SIG (F) | KOP-SIG | `podpis.key` (**tylko podpisujący**) |
++| `C:\KOPARKA\test-tmp\` | KOP-TST (F) | KOP-TST | katalogi tymczasowe testów |
++
++Szablon icacls (SID-y wpisać po utworzeniu kont; nie wpisywać nazw):
++```
++icacls C:\KOPARKA\program            /inheritance:r /grant:r <SID_ADM>:(OI)(CI)F <SID_RUN>:(OI)(CI)RX
++icacls C:\KOPARKA\zatwierdzone       /inheritance:r /grant:r <SID_ADM>:(OI)(CI)F <SID_RUN>:(OI)(CI)R
++icacls C:\KOPARKA\run                /inheritance:r /grant:r <SID_ADM>:(OI)(CI)R <SID_RUN>:(OI)(CI)M
++icacls C:\KOPARKA\podpis             /inheritance:r /grant:r <SID_SIG>:(OI)(CI)F
++icacls C:\KOPARKA\run\podpis\zadania /inheritance:r /grant:r <SID_RUN>:(OI)(CI)M <SID_SIG>:(OI)(CI)M
++icacls C:\KOPARKA\test-tmp           /inheritance:r /grant:r <SID_TST>:(OI)(CI)F
++```
++Przed krokiem zapisać bieżące ACL (`icacls <ścieżka> > dowody\acl_przed_<nazwa>.txt`), po kroku ponownie i porównać. Różnica = STOP.
++
++## 4. Kroki próby
++1. Rozpakować paczkę do `C:\KOPARKA\program\` (konto ADMIN). Sprawdzić SHA-256 zip i manifest. Zapisać wynik.
++2. Sprawdzić brak `__pycache__` i plików `*.pyc` w `program\` i `zatwierdzone\` (K1). Obecność = STOP.
++3. Zainicjować klucz podpisu **tylko** kontem KOP-SIG: `py podpisujacy.py init --klucz C:\KOPARKA\podpis\podpis.key`. Nie czytać ani nie kopiować zawartości klucza.
++4. Zainicjować zatwierdzenia kontem ADMIN: `py technik.py --rola admin --dane C:\KOPARKA\run --zatwierdzone C:\KOPARKA\zatwierdzone status`.
++5. Uruchomić podpisującego kontem KOP-SIG: `py podpisujacy.py uruchom --klucz ... --zadania C:\KOPARKA\run\podpis\zadania`.
++6. Uruchomić wykonanie kontem KOP-RUN: `py technik.py --rola run --dane C:\KOPARKA\run --zatwierdzone C:\KOPARKA\zatwierdzone raz`. Zapisać wynik.
++7. Testy wbudowane (bez powtarzania zaliczonych; nowe K1–K9 w zakresie): uruchomić na kopii, w katalogu KOP-TST, z zapisem kodu wyjścia.
++8. Zadanie testowe `diagnoza_systemu` przez skrzynkę wejściową (zleceniodawca z prawem zapisu do `run\skrzynka\wejscie`). Oczekiwane: jeden ACK, jeden RESULT, cztery pola czasów skumulowanych niemalejących, `powershell_s` < 10 s.
++9. Zatrzymanie kontem ADMIN: `py technik.py --rola admin --dane ... --zatwierdzone ... stop`. Drugie zadanie → oczekiwane: brak nowej odpowiedzi, kod wyjścia 2.
++10. Negatywne próby (muszą się nie udać):
++    - KOP-RUN zapisuje do `zatwierdzone\` → odmowa dostępu (K2).
++    - KOP-TST odczytuje `podpis\podpis.key` → odmowa dostępu (K4).
++    - KOP-RUN wykonuje `zgoda`, `sesja`, `wznow` → BLOCKED (rola).
++11. Zebrać logi, kody wyjścia, ACL przed i po, pełne SHA-256, czasy. Nic nie wysyłać na zewnątrz bez zgody Tomka.
++
++## 5. Kryteria zaliczenia
++- Kroki 1–10 zakończone oczekiwanym wynikiem (kod 0 albo oczekiwana odmowa / BLOCKED).
++- Dokładnie jeden ACK i jeden RESULT na zadanie.
++- Konto RUN nie zapisuje zatwierdzeń; konto TST nie czyta klucza; konto RUN nie tworzy klucza.
++- `powershell_s` < 10 s; czasy skumulowane niemalejące; cztery pola.
++- Każdy inny wynik: WSTRZYMANE.
++
++## 6. Ograniczenia bezpieczeństwa znane w tym wydaniu
++- **Konto RUN może czytać klucz podpisu?** Nie: klucz jest w `C:\KOPARKA\podpis\`, ACL tylko KOP-SIG. Konto RUN może jednak zamówić podpis (plik `.req`), a podpisujący podpisuje tylko poprawne wiadomości GitHub (format `kanon([cel, wiadomość])`). Świadomie zaakceptowane.
++- **Izolacja testów:** katalog tymczasowy, konto KOP-TST bez dostępu do danych, Job Object na Windows (1 proces, 256 MiB, zamknięcie przy zamknięciu uchwytu). **Job Object NIEZWERYFIKOWANY na Windows** — stałe i struktury do potwierdzenia przez audytora. Brak Job = wyjątek, test się nie uruchamia.
++- **Brak izolacji sieciowej testów.** AppContainer bez zdolności sieciowych to następny etap, po sprawdzeniu wsparcia wersji Windows. Zapora nie jest zmieniana w tej próbie.
++- **TOCTOU:** kod umiejętności czytany raz, skrót liczony z tych samych bajtów, wykonanie z bajtów (nie ze ścieżki). Zmiana na dysku po odczycie nie wpływa na wykonanie (K3).
++- **Bytecode:** katalogi z `__pycache__` i pliki `.pyc` są odrzucane (K1). Uruchomienia testów muszą używać `-B` albo `sys.dont_write_bytecode`.
++- **Kody zgody:** 16 znaków (64 bity) operacji; zgoda jednorazowa, zużywana w `stan.db` przy starcie zmiany (K5, K6).
++- **STOP:** plik w `zatwierdzone\`; zatrzymanie kontem ADMIN, zdjęcie wymaga ADMIN i klawiatury (K7).
++- **Skrzynka folderowa nie uwierzytelnia nadawcy** (`wolno()` zwraca `True`). Dostęp do zapisu do `wejscie` = prawo do zlecania. Ograniczyć ACL do zleceniodawców.
++- **Deduplikacja** działa w obrębie `stan.db`. Utrata bazy może powtórzyć zmianę; akcje nie mają klucza idempotencji.
++- **Plik `zatwierdzenia.db`** w trybie `mode=ro` dla RUN: zachowanie na Windows NIEZWERYFIKOWANE; audytor potwierdza, że odczyt działa, a zapis jest odrzucany.
++
++## 7. Przerwanie i wznowienie
++- Przerwanie: ADMIN ustawia STOP (`stop`), RUN zatrzymuje się przed następną fazą; faza już trwająca kończy się lub zostaje zabita po limicie czasu.
++- Wznowienie (`wznow`) tylko kontem ADMIN przy klawiaturze i po zgodzie Tomka.
++- Po przerwaniu zapisać ACL, dziennik `stan.db` (odczyt) i pliki zadania. Nie powtarzać zmiany bez kontroli.
+ 
+-**Wersje.** Nie uruchamiać 0.1.6 ani 0.1.7. Próbę wykonuje się wyłącznie na paczce zaakceptowanej przez odbiór.
+-
+-## Kryterium zaliczenia
+-Próba jest ZALICZONA tylko, gdy wszystkie poniższe są spełnione:
+-1. `py testy\test_technik.py` — 72 OK, kod wyjścia 0.
+-2. `py testy\test_zabicia.py odczyt` i `py testy\test_zabicia.py zmiana 1 15` — kod wyjścia 0 (można dzielić zakresami).
+-3. `INSTALUJ.cmd` — kroki 1–4/4 kończą się bez BLOCKED. Krok 3/4 (`sprawdz_zaliczenia_proby`) przechodzi.
+-4. `ZADANIE_TESTOWE.cmd` — ZALICZONE.
+-5. W wyniku RESULT: `windows.czasy_s` ma dokładnie klucze import, dziennik, uslugi, procesy; wartości 0–50 s; są niemalejące (czasy są skumulowane od startu skryptu); `procesy` nie przekracza `powershell_s`.
+-6. `powershell_s` jest liczbą z zakresu 0–50 s i **poniżej 10 s**.
+-7. Skrzynka: dokładnie jeden ACK i jeden RESULT na jedno zadanie.
+-8. `py technik.py stop`, drugie zadanie: BLOCKED TRYB_NISKI albo brak zmian poza folderem danych; nic poza `dane\` się nie zmieniło.
+-
+-Każdy inny wynik (także BLOCKED z kodem `POWERSHELL_*` lub NIEZALICZONE) oznacza WSTRZYMANE. BLOCKED przy błędzie jest poprawnym zachowaniem, ale próba jest wtedy wstrzymana.
+-
+-## Kroki
+-1. Rozpakować paczkę do nowego katalogu `C:\Test\technik0.1.8-p2\`. Sprawdzić SHA-256 zip (zgodny z `SHA256SUMS.txt`) i `sha256sum`/`certutil` dla pliku `MANIFEST_SHA256.txt`. Zapisać wynik.
+-2. Kroki z kryterium 1–2, zapis logów i kodów wyjścia.
+-3. `INSTALUJ.cmd`, zapis pełnego wyjścia.
+-4. `ZADANIE_TESTOWE.cmd` przy działającym `START.cmd`, zapis wyniku JSON.
+-5. Kroki 7–8, zapis logów.
+-6. Zebrać logi, kody wyjścia, SHA-256 i czasy do odbioru. Nic nie wysyłać na zewnątrz bez zgody Tomka.
+-
+-## Konfiguracja NISKI (z kodu 0.1.8-p2)
+-- Domyślnie i po wygaśnięciu sesji: NISKI. Tylko operacje `ryzyko: odczyt` (np. `diagnoza_systemu`).
+-- Operacje zmiany w NISKI: BLOCKED TRYB_NISKI. Zmiana sesji wymaga poleceń Tomka, nie zadania.
+-- Start: `START.cmd` (`TECHNIK petla --co 30`). Stop: `STOP.cmd` lub `py technik.py stop`. Wznowienie: `WZNOW.cmd`.
+-
+-## Przerwanie i wznowienie
+-Jeśli próba zostanie przerwana, nie powtarzać zmiany. Sprawdzić `STATUS.cmd` i dziennik, zapisać stan, zgłosić WSTRZYMANE z pełnym logiem. Wznowienie tylko po decyzji Tomka.
++## 8. Dowody do odbioru
++Pełne SHA-256 (`sha256sum`), logi z kodami wyjścia, ACL przed i po, zrzut dziennika, czasy. Dane prywatne (nazwy kont, procesów, komputera, zawartość kluczy) **nie** trafiają do repozytorium.
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/README.md p4/technik/README.md
+--- p3/technik/README.md	2026-12-26 23:15:01.102979606 +0000
++++ p4/technik/README.md	2026-12-27 00:57:26.212955409 +0000
+@@ -30,6 +30,17 @@
+ Nie wymaga administratora, nie zmienia ustawień Windows, nie dodaje autostartu i nie nadpisuje istniejącej instalacji.
+ W folderze instalacji: `START.cmd`, `STOP.cmd`, `WZNOW.cmd`, `STATUS.cmd`, `ZADANIE_TESTOWE.cmd`. Odinstalowanie: `STOP.cmd`, zamknięcie okna Technika i usunięcie folderu.
+ 
++## Zmiany w 0.1.8-p4 (KOP-TECH-SEC-01, wdrozenie F1-F3 i separacja)
++- **F1 role i magazyny:** `--rola run` (wykonuje zatwierdzone; domyslnie) i `--rola admin` (zatwierdza z konsoli). Zgody, sesja, umiejetnosci i propozycje sa w `zatwierdzenia.db` (katalog `--zatwierdzone`). Rola run otwiera te baze tylko do odczytu. Stan zadan zostaje w `stan.db`.
++- **F2 integralnosc kodu:** `pliki_folderu` przyjmuje tylko `umiejetnosc.json` i `kod.py`. Katalogi (w tym `__pycache__`), `.pyc` i obce pliki = blad. Kod wykonywany z bajtow (`uruchom.py` przez `exec`, bez importlib).
++- **F3 TOCTOU:** `wczytaj` czyta pliki raz i liczy skrot z tych samych bajtow; kazda faza dostaje te bajty. Zmiana na dysku po odczycie nie wplywa na wykonanie.
++- **Separacja podpisu:** klucz tylko w procesie `podpisujacy.py` (osobne konto). Rdzen RUN zapisuje zadanie `<skrot>.req` i czeka na `<skrot>.sig`; brak odpowiedzi = wyjatek (wiadomosc czeka w kolejce). Rola run nie tworzy klucza.
++- **Izolacja testow propozycji:** katalog tymczasowy jako TEMP, Job Object na Windows (1 proces, 256 MiB). Job NIEZWERYFIKOWANY na Windows.
++- **Kod zgody:** 16 znakow (64 bity) zamiast 8. Zgoda jednorazowa: zuzycie zapisywane w `stan.db` (tabela `zuzyte`).
++- **STOP:** w `zatwierdzone\STOP`. `stop` wymaga roli admin (bez klawiatury); `wznow` wymaga roli admin i klawiatury.
++- **Zapotrzebowanie:** zapisywane w `zapotrzebowania\`, nie w `propozycje\` (rola run nie pisze do propozycji).
++- Zestaw testow: `testy/test_bezpieczenstwo_p4.py` (K1-K9, podpisujacy, izolacja). Istniejace testy dopasowano mechanicznie (magazyny, kod 16 znakow, bytecode). Nie wykonane w tym etapie.
++
+ ## Zmiany w 0.1.8-p1 (poprawka po audycie Doroty, bez zmiany zakresu)
+ - **N:** `czasy_s` musi być niepustym słownikiem z kluczami `import`, `dziennik`, `uslugi`, `procesy` i wartościami liczbowymi 0–50 s (wartość logiczna, tekst, `NaN`, ujemna lub powyżej 50 nie przechodzą). Sprawdzane w `kod.py` (`typy_wyniku_ok`) i w `technik.sprawdz_wynik_diagnozy`.
+ - **O:** na Windows `powershell_s` musi być obecne i w zakresie 0–50 s. Brak albo zła wartość daje BLOCKED/NIEZALICZONE.
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/instaluj.py p4/technik/instaluj.py
+--- p3/technik/instaluj.py	2026-12-26 23:15:01.103047844 +0000
++++ p4/technik/instaluj.py	2026-12-27 00:56:45.634562241 +0000
+@@ -46,6 +46,7 @@
+         we.mkdir(parents=True)
+         zad = {"task_id": "INSTALACJA", "od": "INSTALATOR", "umiejetnosc": "diagnoza_systemu", "argumenty": {}}
+         (we / "1.json").write_text(json.dumps({**zad, "message_id": "i1"}))
++        technik(program, d, "--rola", "admin", "status")  # 0.1.8-p4: zatwierdzenia tworzy rola admin
+         r = technik(program, d, "raz")
+         typy = sorted(json.loads(p.read_text(encoding="utf-8"))["typ"] for p in wy.glob("*.json"))
+         if r.returncode or typy != ["ACK", "RESULT"]:
+@@ -54,7 +55,7 @@
+         problem = sprawdz_tresc(program, next(x for x in wynik if x["typ"] == "RESULT"))
+         if problem:  # 0.1.7: liczy sie tresc wyniku, nie sam typ RESULT
+             stop(f"proba odczytu: RESULT bez poprawnej tresci: {problem}")
+-        technik(program, d, "stop")
++        technik(program, d, "--rola", "admin", "stop")  # stop: rola admin, bez klawiatury
+         (we / "2.json").write_text(json.dumps({**zad, "message_id": "i2"}))
+         r = technik(program, d, "raz")
+         if r.returncode != 2 or len(list(wy.glob("*.json"))) != 2:
+Only in p4/technik: podpisujacy.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p4/technik/technik.py
+--- p3/technik/technik.py	2026-12-26 23:16:07.580467795 +0000
++++ p4/technik/technik.py	2026-12-27 00:56:45.635057768 +0000
+@@ -6,10 +6,10 @@
+   ryzyko "zmiana":  migawka(args), wykonaj(args), sprawdz(args) -> {"ok": bool}, cofnij(args, stan)
+ Kazda faza moze zwrocic {"blokada": {"kod","opis","naprawa": {"umiejetnosc","argumenty"}}}.
+ """
+-import argparse, ast, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
++import argparse, ast, base64, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+ from pathlib import Path
+ 
+-WERSJA = "0.1.8-p3"
++WERSJA = "0.1.8-p4"
+ TU = Path(__file__).resolve().parent
+ TRYBY = ("NISKI", "KONTROLNY", "PELNY")
+ # stan zadania -> (typ wiadomosci, kolor, status slowny, domyslny nastepny krok)
+@@ -17,6 +17,11 @@
+           "CZEKA": ("PYTANIE", "NIEBIESKI", "CZEKA NA ZGODE", "decyzja Tomka"),
+           "BLOCKED": ("BLOCKED", "CZERWONY", "BLOKADA", "decyzja Tomka")}
+ FAZY = {"odczyt": {"wykonaj"}, "zmiana": {"migawka", "wykonaj", "sprawdz", "cofnij"}}
++# 0.1.8-p4 (F1-F3): zatwierdzenia w osobnej bazie tylko do odczytu dla RUN; pliki umiejetnosci z listy zamknietej
++DOZWOLONE_PLIKI = {"umiejetnosc.json", "kod.py"}
++NAZWA_ZATWIERDZEN = "zatwierdzenia.db"
++KOD_DLUGOSC = 16  # znaki SHA-256 wymagane do zgody i instalacji (64 bity)
++MAX_PODPIS_BAJTOW = 60000
+ # SHA-256 umiejetnosci dostarczanych z programem; zmieniony plik nie zostanie uruchomiony.
+ WBUDOWANE = {"diagnoza_systemu": "f9e052d08ae815b6fb775f076344ff6b70d25e5a0bb321d00b81889363339b91",
+              "ustaw_konfiguracje": "10614d9b62dd95879596c07120e6221d6a893c7531e9b749a4636e0619234264",
+@@ -82,13 +87,56 @@
+         return False
+ 
+ 
+-def uruchom(polecenie, wejscie=None, limit=60, **k):
+-    """subprocess.run, ktory po przekroczeniu czasu konczy tez procesy potomne trzymajace potoki."""
++def _ogranicz_zadanie_windows(proces):
++    """0.1.8-p4 (izolacja testow). Job Object: 1 proces, 256 MiB pamieci, zamkniecie przy zamknieciu uchwytu.
++    NIEZWERYFIKOWANE na Windows (stale i uklad struktur wg Windows SDK do potwierdzenia przez audytora).
++    Brak Job = wyjatek = proces zabity (fail closed)."""
++    import ctypes
++    from ctypes import wintypes
++    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
++    k32.CreateJobObjectW.restype = wintypes.HANDLE
++    job = k32.CreateJobObjectW(None, None)
++    if not job:
++        raise RuntimeError("Job Object: nie utworzono")
++
++    class Podstawowe(ctypes.Structure):
++        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
++                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
++                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
++                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD)]
++
++    class Wejscie(ctypes.Structure):
++        _fields_ = [(n, ctypes.c_uint64) for n in ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
++                                                   "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
++
++    class Rozszerzone(ctypes.Structure):
++        _fields_ = [("BasicLimitInformation", Podstawowe), ("IoInfo", Wejscie), ("ProcessMemoryLimit", ctypes.c_size_t),
++                    ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
++
++    info = Rozszerzone()
++    info.BasicLimitInformation.LimitFlags = 0x8 | 0x100 | 0x200 | 0x2000  # ACTIVE_PROCESS | PROCESS_MEMORY | JOB_MEMORY | KILL_ON_JOB_CLOSE
++    info.BasicLimitInformation.ActiveProcessLimit = 1
++    info.ProcessMemoryLimit = info.JobMemoryLimit = 256 * 1024 * 1024
++    if not k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):  # 9 = JobObjectExtendedLimitInformation
++        k32.CloseHandle(job)
++        raise RuntimeError("Job Object: nie ustawiono limitow")
++    if not k32.AssignProcessToJobObject(job, wintypes.HANDLE(int(proces._handle))):
++        k32.CloseHandle(job)
++        raise RuntimeError("Job Object: nie przydzielono procesu")
++    return job
++
++
++def uruchom(polecenie, wejscie=None, limit=60, izolacja=False, **k):
++    """subprocess.run, ktory po przekroczeniu czasu konczy tez procesy potomne trzymajace potoki.
++    izolacja=True (0.1.8-p4): na Windows proces w Job Object; poza Windows bez Job (zwykle testy)."""
+     if sys.platform != "win32":
+         k["start_new_session"] = True
+     p = subprocess.Popen(polecenie, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True, encoding="utf-8", errors="replace", **k)
++    job = None
+     try:
++        if izolacja and sys.platform == "win32":
++            job = _ogranicz_zadanie_windows(p)
+         wy, bl = p.communicate(wejscie or "", timeout=limit)
+     except BaseException:
+         if sys.platform == "win32":
+@@ -100,6 +148,10 @@
+         with contextlib.suppress(subprocess.TimeoutExpired, ValueError, OSError):
+             p.communicate(timeout=5)
+         raise
++    finally:
++        if job is not None:
++            import ctypes
++            ctypes.WinDLL("kernel32").CloseHandle(job)
+     return subprocess.CompletedProcess(polecenie, p.returncode, wy, bl)
+ 
+ 
+@@ -226,13 +278,20 @@
+ 
+ 
+ def pliki_folderu(folder):
+-    """Cala zawartosc do pamieci, w stalej kolejnosci: to, co pokazano i policzono, jest dokladnie tym, co ruszy."""
++    """0.1.8-p4 (K1): cala zawartosc do pamieci, w stalej kolejnosci. Tylko pliki z DOZWOLONE_PLIKI.
++    Katalogi (w tym __pycache__), pliki .pyc, dowiazania i obce pliki = ValueError. Bez tego skrot nie obejmowal bytecode."""
+     folder, pliki = Path(folder), {}
+     for p in sorted(folder.rglob("*")):
+         if p.is_symlink():
+             raise ValueError(f"dowiazanie w umiejetnosci: {p.name}")
+-        if p.is_file() and "__pycache__" not in p.parts:
+-            pliki[p.relative_to(folder).as_posix()] = p.read_bytes()
++        rel = p.relative_to(folder).as_posix()
++        if p.is_dir():
++            raise ValueError(f"katalog w umiejetnosci niedozwolony: {rel}")
++        if not p.is_file() or rel not in DOZWOLONE_PLIKI:
++            raise ValueError(f"plik niedozwolony w umiejetnosci: {rel}")
++        pliki[rel] = p.read_bytes()
++    if "kod.py" not in pliki or "umiejetnosc.json" not in pliki:
++        raise ValueError("umiejetnosc musi zawierac umiejetnosc.json i kod.py")
+     return pliki
+ 
+ 
+@@ -309,7 +368,7 @@
+         self.repo, self.karta, self.publikuj, self.program = repo, int(karta), publikuj, list(program)
+         self.gh = gh or self._gh
+         self.cel = f"github:{repo.lower()}#{self.karta}"
+-        self.sekret = None   # nadaje rdzen; lokalny klucz podpisu, nigdy nie jest wysylany
++        self.podpisz = None  # 0.1.8-p4: nadaje rdzen; wywolanie podpisu, klucz nie jest w tym procesie
+         self._konto = None
+         self.zleceniodawcy = {z.lower() for z in zleceniodawcy}  # puste = tylko wlasne konto
+ 
+@@ -381,7 +440,9 @@
+         Podpis HMAC obejmuje skrzynke docelowa i cala wiadomosc."""
+         ikona = {"NIEBIESKI": "\U0001F535 ", "CZERWONY": "\U0001F534 "}.get(w.get("kolor"), "")
+         naglowek = f"## {ikona}{jedna_linia(w['projekt'])} | {jedna_linia(w['status'])}\n\n" if ikona else ""
+-        podpis = hmac.new(self.sekret, kanon([self.cel, w]).encode(), hashlib.sha256).hexdigest()
++        if self.podpisz is None:
++            raise RuntimeError("brak podpisujacego")
++        podpis = self.podpisz(kanon([self.cel, w]))
+         return (f"{naglowek}{w['typ']} {w['task_id']} | TECHNIK | {w['dotyczy']}\n\n```\n"
+                 f"{json.dumps(w, ensure_ascii=False, indent=2)}\n```\n<!-- technik:{podpis} -->")
+ 
+@@ -394,8 +455,8 @@
+     def wyslij(self, w):
+         if not self.publikuj:
+             return None
+-        if not self.sekret:
+-            raise RuntimeError("brak klucza podpisu")
++        if self.podpisz is None:
++            raise RuntimeError("brak podpisujacego")
+         tresc = self.tresc(w)
+         self.konto()  # przed zapisem: bez znanego konta nie publikujemy
+         for k in self._komentarze():  # poprzednia proba mogla dojsc, a odpowiedz zginac
+@@ -408,15 +469,83 @@
+         return f"komentarz {nowy} sha256 {sha(tresc)}"
+ 
+ 
++# ---------- podpis (0.1.8-p4, F-separacja) ----------
++def klucz_podpisu_wczytaj(plik):
++    k = Path(plik).read_bytes()
++    if len(k) != 32:
++        raise RuntimeError("uszkodzony klucz podpisu")
++    return k
++
++
++class PodpisLokalny:
++    """Tylko administracja i testy biblioteczne. Produkcyjny RUN uzywa KlientPodpisu i nie ma klucza."""
++    def __init__(self, plik):
++        self.plik, self._k = Path(plik), None
++
++    def __call__(self, cialo):
++        if self._k is None:
++            if not self.plik.exists():
++                self.plik.parent.mkdir(parents=True, exist_ok=True)
++                tmp = self.plik.with_name(f"{self.plik.name}.{os.getpid()}.tmp")
++                with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
++                    f.write(secrets.token_bytes(32))
++                    f.flush()
++                    os.fsync(f.fileno())
++                os.replace(tmp, self.plik)
++            self._k = klucz_podpisu_wczytaj(self.plik)
++        return hmac.new(self._k, cialo.encode("utf-8"), hashlib.sha256).hexdigest()
++
++
++class KlientPodpisu:
++    """RUN: nie zna klucza. Zapisuje zadanie <skrot>.req w katalogu zadania i czeka na <skrot>.sig od podpisujacy.py.
++    Brak odpowiedzi w limicie = wyjatek = wiadomosc zostaje w kolejce (fail closed)."""
++    def __init__(self, katalog, limit_s=20):
++        self.zadania, self.limit_s = Path(katalog) / "zadania", limit_s
++
++    def __call__(self, cialo):
++        bajty = cialo.encode("utf-8")
++        if len(bajty) > MAX_PODPIS_BAJTOW:
++            raise ValueError("wiadomosc za duza do podpisania")
++        self.zadania.mkdir(parents=True, exist_ok=True)
++        ident = hashlib.sha256(bajty).hexdigest()
++        req, sig = self.zadania / f"{ident}.req", self.zadania / f"{ident}.sig"
++        if not req.exists():
++            tmp = req.with_name(req.name + ".part")
++            tmp.write_bytes(bajty)
++            os.replace(tmp, req)
++        koniec = time.time() + self.limit_s
++        while time.time() < koniec:
++            if sig.exists():
++                wynik = sig.read_text(encoding="ascii").strip()
++                if not re.fullmatch(r"[0-9a-f]{64}", wynik):
++                    raise RuntimeError("podpisujacy zwrocil odpowiedz w zlym formacie")
++                req.unlink(missing_ok=True)
++                sig.unlink(missing_ok=True)
++                return wynik
++            time.sleep(0.2)
++        raise RuntimeError("podpisujacy nie odpowiedzial w limicie czasu")
++
++
+ # ---------- rdzen ----------
+ class Technik:
+-    def __init__(self, dane, skrzynka, limit_s=60):
++    def __init__(self, dane, skrzynka, limit_s=60, rola="admin", zatwierdzone=None, podpisz=None):
++        """0.1.8-p4 (F1): rola 'run' wykonuje zatwierdzone umiejetnosci i nie zapisuje zatwierdzen;
++        rola 'admin' zatwierdza (konsola). Stan zadan w stan.db, zatwierdzenia w zatwierdzenia.db."""
++        if rola not in ("run", "admin"):
++            raise ValueError(f"nieznana rola {rola}")
++        self.rola = rola
+         self.dane = Path(dane)
+         self.dane.mkdir(parents=True, exist_ok=True)
+-        for f in ("umiejetnosci", "propozycje", "archiwum"):
++        for f in ("propozycje", "archiwum", "zapotrzebowania"):
+             (self.dane / f).mkdir(exist_ok=True)
++        self.zatwierdzone = Path(zatwierdzone) if zatwierdzone else self.dane / "zatwierdzone"
+         self.skrzynka, self.limit_s = skrzynka, limit_s
+-        skrzynka.sekret = self._klucz_podpisu()
++        if podpisz is not None:
++            skrzynka.podpisz = podpisz
++        elif rola == "admin":
++            skrzynka.podpisz = PodpisLokalny(self.dane / "podpis" / "podpis.key")  # tylko administracja i testy
++        else:
++            skrzynka.podpisz = None  # RUN bez podpisujacego: publikacja zablokowana, klucz nie jest tworzony
+         self.db = sqlite3.connect(self.dane / "stan.db", isolation_level=None, timeout=30)
+         self.db.execute("PRAGMA synchronous=FULL")
+         self.db.executescript("""
+@@ -425,34 +554,45 @@
+         CREATE TABLE IF NOT EXISTS wychodzace(id INTEGER PRIMARY KEY, cel TEXT, klucz TEXT, typ TEXT, dotyczy TEXT,
+           tresc TEXT, stan TEXT DEFAULT 'PRZYGOTOWANE', proby INTEGER DEFAULT 0, blad TEXT, dowod TEXT,
+           utworzono TEXT, dostarczono TEXT, UNIQUE(cel,klucz));
++        CREATE TABLE IF NOT EXISTS zuzyte(skrot TEXT PRIMARY KEY, czas REAL);
++        CREATE TABLE IF NOT EXISTS dziennik(id INTEGER PRIMARY KEY, czas TEXT, zdarzenie TEXT, dane TEXT);""")
++        self._migracja()
++        self._otworz_zatwierdzenia()
++        if rola == "admin":
++            self._zapisz_wbudowane()
++
++    def _otworz_zatwierdzenia(self):
++        plik = self.zatwierdzone / NAZWA_ZATWIERDZEN
++        if self.rola == "run":
++            if not plik.exists():
++                raise RuntimeError("brak zatwierdzen: uruchom konsole administratora")
++            # tylko odczyt: konto RUN nie moze dopisac zgody ani zmienic umiejetnosci (F1)
++            self.zat = sqlite3.connect(f"{plik.resolve().as_uri()}?mode=ro", uri=True, isolation_level=None, timeout=30)
++            return
++        self.zatwierdzone.mkdir(parents=True, exist_ok=True)
++        (self.zatwierdzone / "umiejetnosci").mkdir(exist_ok=True)
++        (self.zatwierdzone / "archiwum").mkdir(exist_ok=True)
++        self.zat = sqlite3.connect(plik, isolation_level=None, timeout=30)
++        self.zat.execute("PRAGMA synchronous=FULL")
++        self.zat.executescript("""
+         CREATE TABLE IF NOT EXISTS zgody(skrot TEXT PRIMARY KEY, czas REAL);
+         CREATE TABLE IF NOT EXISTS umiejetnosci(nazwa TEXT PRIMARY KEY, skrot TEXT, folder TEXT, czas REAL);
+         CREATE TABLE IF NOT EXISTS propozycje(nazwa TEXT PRIMARY KEY, skrot TEXT, stan TEXT, opis TEXT);
+         CREATE TABLE IF NOT EXISTS wycofane(nazwa TEXT PRIMARY KEY);
+-        CREATE TABLE IF NOT EXISTS sesja(id INTEGER PRIMARY KEY CHECK(id=1), tresc TEXT);
+-        CREATE TABLE IF NOT EXISTS dziennik(id INTEGER PRIMARY KEY, czas TEXT, zdarzenie TEXT, dane TEXT);""")
+-        self._migracja()
+-        wycofane = {n for (n,) in self.db.execute("SELECT nazwa FROM wycofane")}
++        CREATE TABLE IF NOT EXISTS sesja(id INTEGER PRIMARY KEY CHECK(id=1), tresc TEXT);""")
++
++    def _zapisz_wbudowane(self):
++        wycofane = {n for (n,) in self.zat.execute("SELECT nazwa FROM wycofane")}
+         for nazwa, skrot in WBUDOWANE.items():  # wersja z programu, chyba ze zatwierdzono nowsza albo wycofano
+             if nazwa in wycofane:
+                 continue
+-            w = self.db.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
++            w = self.zat.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
+             if not w or ("@" not in Path(w[1]).name and w[0] != skrot):
+-                self.db.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, skrot, nazwa, time.time()))
++                self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, skrot, nazwa, time.time()))
+ 
+-    def _klucz_podpisu(self):
+-        plik = self.dane / "podpis.key"
+-        if not plik.exists():
+-            tmp = self.dane / f"podpis.{os.getpid()}.tmp"
+-            with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+-                f.write(secrets.token_bytes(32))
+-                f.flush()
+-                os.fsync(f.fileno())
+-            os.replace(tmp, plik)
+-        k = plik.read_bytes()
+-        if len(k) != 32:
+-            raise RuntimeError("uszkodzony klucz podpisu")
+-        return k
++    def _wymagaj_admina(self):
++        if self.rola != "admin":
++            raise PermissionError("operacja wymaga roli admin")
+ 
+     def _migracja(self):
+         """Baza 0.1.1 oznaczala ACK i raporty jako wyslane bez dowodu: wracaja do kolejki.
+@@ -481,6 +621,17 @@
+             raise
+         self.db.execute("COMMIT")
+ 
++    @contextlib.contextmanager
++    def txz(self):
++        """Transakcja w zatwierdzeniach (tylko rola admin)."""
++        self.zat.execute("BEGIN IMMEDIATE")
++        try:
++            yield
++        except BaseException:
++            self.zat.execute("ROLLBACK")
++            raise
++        self.zat.execute("COMMIT")
++
+     @staticmethod
+     def teraz():
+         return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+@@ -490,7 +641,7 @@
+ 
+     def zamknij(self):
+         """0.1.8-p3: zwalnia polaczenia do stan.db i praca.lock. Bez tego Windows nie usunie katalogu (PermissionError)."""
+-        for nazwa in ("_blokada", "db"):
++        for nazwa in ("_blokada", "db", "zat"):
+             pol = getattr(self, nazwa, None)
+             if pol is not None:
+                 with contextlib.suppress(sqlite3.Error):
+@@ -505,16 +656,18 @@
+             raise SystemExit("BLOCKED: Technik juz pracuje na tych danych")
+ 
+     def stop(self):
+-        (self.dane / "STOP").touch()
++        self._wymagaj_admina()
++        (self.zatwierdzone / "STOP").touch()
+         self.log("STOP")
+ 
+     def wznow_po_stop(self):
+-        (self.dane / "STOP").unlink(missing_ok=True)
++        self._wymagaj_admina()
++        (self.zatwierdzone / "STOP").unlink(missing_ok=True)
+         self.db.execute("UPDATE wychodzace SET stan='PRZYGOTOWANE', proby=0, niezgodne=0 WHERE stan='DO_SPRAWDZENIA'")
+         self.log("STOP_ZDJETY")
+ 
+     def bramka(self):
+-        if (self.dane / "STOP").exists():
++        if (self.zatwierdzone / "STOP").exists():
+             raise Zatrzymano
+ 
+     def kolejkuj(self, typ, z, cel, **d):
+@@ -552,33 +705,45 @@
+             raise ValueError(tryb)
+         s = {"tryb": tryb, "umiejetnosci": list(umiejetnosci),
+              "katalogi": [str(Path(k).resolve()) for k in katalogi], "wygasa": time.time() + minuty * 60}
+-        self.db.execute("INSERT OR REPLACE INTO sesja VALUES(1,?)", (kanon(s),))
++        self._wymagaj_admina()
++        with self.txz():
++            self.zat.execute("INSERT OR REPLACE INTO sesja VALUES(1,?)", (kanon(s),))
+         self.log("SESJA", **s)
+ 
+     def sesja(self):
+-        w = self.db.execute("SELECT tresc FROM sesja").fetchone()
++        w = self.zat.execute("SELECT tresc FROM sesja").fetchone()
+         s = json.loads(w[0]) if w else None
+         return s if s and s["wygasa"] > time.time() else {"tryb": "NISKI", "umiejetnosci": [], "katalogi": []}
+ 
+     # --- umiejetnosci ---
+     def wczytaj(self, nazwa):
+-        """(folder, opis, skrot) albo None. Zmieniony plik po zatwierdzeniu = ValueError."""
+-        w = self.db.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
++        """0.1.8-p4 (F3): (pliki, opis, skrot) albo None. Pliki czytane RAZ; skrot liczony z tych samych bajtow,
++        ktore potem trafiaja do fazy. Zmiana na dysku po tym miejscu nie wplywa na wykonanie."""
++        w = self.zat.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
+         if not w:
+             return None
+-        ost = Path(w[1]).name  # folder liczony wzgledem programu lub danych, wiec mozna je przeniesc
+-        folder = self.dane / "umiejetnosci" / ost if "@" in ost else TU / "umiejetnosci" / nazwa
+-        if sha_folderu(folder) != w[0]:
++        ost = Path(w[1]).name  # folder liczony wzgledem programu lub zatwierdzen, wiec mozna je przeniesc
++        folder = self.zatwierdzone / "umiejetnosci" / ost if "@" in ost else TU / "umiejetnosci" / nazwa
++        pliki = pliki_folderu(folder)
++        if sha_plikow(pliki) != w[0]:
+             raise ValueError(f"umiejetnosc {nazwa} zmieniona po zatwierdzeniu")
+-        return folder, json.loads((folder / "umiejetnosc.json").read_text(encoding="utf-8")), w[0]
++        return pliki, json.loads(pliki["umiejetnosc.json"].decode("utf-8")), w[0]
+ 
+-    def faza(self, folder, faza, **dane):
++    def faza(self, pliki, faza, izolacja=False, **dane):
++        """Jedna faza w osobnym procesie. Kod idzie jako bajty (nie sciezka); izolacja: katalog tymczasowy,
++        Job Object na Windows (wymagany; brak = wyjatek)."""
+         self.bramka()
++        kod = pliki.get("kod.py")
++        if kod is None:
++            raise RuntimeError(f"{faza}: brak kod.py")
++        wejscie = json.dumps({"kod": base64.b64encode(kod).decode("ascii"), "dane": dane})
+         env = {k: v for k, v in os.environ.items() if k.upper() in
+                ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "LANG", "COMSPEC", "PATHEXT")}
+         with tempfile.TemporaryDirectory() as cwd:
+-            r = uruchom([sys.executable, "-I", "-B", str(TU / "uruchom.py"), str(Path(folder) / "kod.py"), faza],
+-                        json.dumps(dane), self.limit_s, env=env, cwd=cwd)
++            if izolacja:
++                env["TEMP"] = env["TMP"] = cwd  # testy nie widza katalogu tempow konta
++            r = uruchom([sys.executable, "-I", "-B", "-S", str(TU / "uruchom.py"), faza],
++                        wejscie, self.limit_s, env=env, cwd=cwd, izolacja=izolacja)
+         if r.returncode:
+             raise RuntimeError(f"{faza}: exit {r.returncode}: {r.stderr.strip()[-400:]}")
+         try:
+@@ -612,9 +777,10 @@
+         if s["tryb"] == "PELNY" and nazwa in s["umiejetnosci"]:
+             return None
+         op = sha(kanon([mid, skrot, args]))
+-        if self.db.execute("SELECT 1 FROM zgody WHERE skrot=?", (op,)).fetchone():  # zuzywana razem ze startem zmiany
++        if self.zat.execute("SELECT 1 FROM zgody WHERE skrot=?", (op,)).fetchone() and \
++                not self.db.execute("SELECT 1 FROM zuzyte WHERE skrot=?", (op,)).fetchone():  # jednorazowa, zuzywana przy starcie zmiany
+             return None
+-        return ("CZEKA", "WYMAGA_ZGODY", f"operacja {nazwa} {kanon(args)}", f"lokalnie: technik.py zgoda, kod {op[:8]}")
++        return ("CZEKA", "WYMAGA_ZGODY", f"operacja {nazwa} {kanon(args)}", f"lokalnie: technik.py zgoda, kod {op[:KOD_DLUGOSC]}")
+ 
+     # --- petla ---
+     def przebieg(self):
+@@ -727,7 +893,7 @@
+             self._zapotrzebowanie(nazwa, args)
+             return blokada("BRAK_UMIEJETNOSCI", f"nie znam: {nazwa}",
+                            "zapisano specyfikacje w propozycje; po dostarczeniu kodu: test, zatwierdzenie, instalacja")
+-        folder, opis, skrot = u
++        pliki, opis, skrot = u
+         odmowa = self.uprawnienie(mid, nazwa, opis, skrot, args)
+         if odmowa:
+             if odmowa[0] == "CZEKA":
+@@ -735,7 +901,7 @@
+                     self._stan(mid, "CZEKA", dict(zip(("kod", "opis", "propozycja"), odmowa[1:])))
+                 return
+             return blokada(*odmowa[1:])
+-        w = self._wykonaj(mid, folder, opis, args, skrot)
++        w = self._wykonaj(mid, pliki, opis, args, skrot)
+         if w is None:
+             return
+         # blokada zgloszona przez umiejetnosc: jedna proba samodzielnej naprawy w granicach uprawnien
+@@ -762,18 +928,18 @@
+         except (ValueError, OSError, KeyError):
+             return False
+ 
+-    def _wykonaj(self, mid, folder, opis, args, skrot):
++    def _wykonaj(self, mid, pliki, opis, args, skrot):
+         """None = stan zapisany; dict = blokada do obsluzenia."""
+         if opis["ryzyko"] == "odczyt":
+             try:
+-                w = self.faza(folder, "wykonaj", args=args)
++                w = self.faza(pliki, "wykonaj", args=args)
+             except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
+                 return {"kod": "BLAD", "opis": str(e)[:500]}
+             if "blokada" in w:
+                 return w["blokada"]
+             return self._stan(mid, "WYKONANE", {"wynik": w})
+         try:
+-            stan = self.faza(folder, "migawka", args=args)
++            stan = self.faza(pliki, "migawka", args=args)
+         except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
+             return {"kod": "BLAD_PRZED_ZMIANA", "opis": str(e)[:500]}
+         if "blokada" in stan:
+@@ -782,24 +948,24 @@
+         # zapis PRZED zmiana: po awarii wiadomo, co cofnac
+         with self.tx():
+             self.db.execute("UPDATE zadania SET stan='W_TOKU', migawka=? WHERE message_id=?", (kanon(stan), mid))
+-            self.db.execute("DELETE FROM zgody WHERE skrot=?", (sha(kanon([mid, skrot, args])),))
++            self.db.execute("INSERT OR IGNORE INTO zuzyte VALUES(?,?)", (sha(kanon([mid, skrot, args])), time.time()))
+         blad = "sprawdzenie po zmianie nie przeszlo"
+         try:
+-            w = self.faza(folder, "wykonaj", args=args)
++            w = self.faza(pliki, "wykonaj", args=args)
+             self.po_zmianie()
+-            if self.faza(folder, "sprawdz", args=args).get("ok") is True:
++            if self.faza(pliki, "sprawdz", args=args).get("ok") is True:
+                 return self._stan(mid, "WYKONANE", {"wynik": w, "przed": stan})
+         except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
+             blad = str(e)[:500]
+-        self._cofnij(mid, folder, args, stan, blad)
++        self._cofnij(mid, pliki, args, stan, blad)
+ 
+     def po_zmianie(self):
+         """Punkt zaczepienia testow przerwania."""
+ 
+-    def _cofnij(self, mid, folder, args, stan, blad):
++    def _cofnij(self, mid, pliki, args, stan, blad):
+         try:
+-            self.faza(folder, "cofnij", args=args, stan=stan)
+-            po = self.faza(folder, "migawka", args=args)
++            self.faza(pliki, "cofnij", args=args, stan=stan)
++            po = self.faza(pliki, "migawka", args=args)
+             cofnieto = po == stan
+         except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
+             cofnieto, blad = False, f"{blad}; cofanie: {e}"[:800]
+@@ -812,8 +978,8 @@
+             z = json.loads(tresc)
+             args, stan = z.get("argumenty", {}), json.loads(mig)
+             try:
+-                folder, _, _ = self.wczytaj(z["umiejetnosc"])
+-                ok = self.faza(folder, "sprawdz", args=args).get("ok") is True
++                pliki, _, _ = self.wczytaj(z["umiejetnosc"])
++                ok = self.faza(pliki, "sprawdz", args=args).get("ok") is True
+             except (ValueError, OSError, TypeError) as e:
+                 self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE", "opis": str(e), "przed": stan, "propozycja": "przywroc recznie"})
+                 continue
+@@ -822,18 +988,16 @@
+             if ok:
+                 self._stan(mid, "WYKONANE", {"wynik": {"wznowiono": True}, "przed": stan})
+             else:
+-                self._cofnij(mid, folder, args, stan, "przerwano w trakcie zmiany")
++                self._cofnij(mid, pliki, args, stan, "przerwano w trakcie zmiany")
+ 
+     # --- samorozwoj: PROPOZYCJA -> TEST -> ZATWIERDZENIE -> INSTALACJA ---
+     def _zapotrzebowanie(self, nazwa, args):
+         if not re.fullmatch(r"[a-z][a-z0-9_]{2,40}", nazwa):
+             return
+-        w = self.db.execute("SELECT stan FROM propozycje WHERE nazwa=?", (nazwa,)).fetchone()
+-        if not w:
+-            zapisz_atomowo(self.dane / "propozycje" / f"{nazwa}.spec.json", json.dumps(
++        if not (self.dane / "zapotrzebowania" / f"{nazwa}.spec.json").exists():
++            zapisz_atomowo(self.dane / "zapotrzebowania" / f"{nazwa}.spec.json", json.dumps(
+                 {"nazwa": nazwa, "powod": "zadanie wymagalo nieznanej umiejetnosci", "przyklad_argumentow": args,
+                  "wymagane": ["umiejetnosc.json (nazwa, wersja, opis, ryzyko, sciezki, testy)", "kod.py"]}, ensure_ascii=False, indent=2))
+-            self.db.execute("INSERT INTO propozycje VALUES(?,?,?,?)", (nazwa, "", "SPECYFIKACJA", ""))
+ 
+     def przeglad_kodu(self, folder):
+         """Podpowiedzi dla czlowieka. Brak uwag nie znaczy, ze kod jest bezpieczny."""
+@@ -851,6 +1015,7 @@
+ 
+     def testuj(self, nazwa, po_przegladzie=False, pliki=None):
+         """pliki: dokladnie ta zawartosc, ktora widzial czlowiek. Pozniejsza zmiana folderu nie ma wplywu na test."""
++        self._wymagaj_admina()
+         self.bramka()
+         if po_przegladzie and pliki is None:
+             raise ValueError("test po przegladzie wymaga przejrzanej zawartosci")
+@@ -886,28 +1051,29 @@
+                     for i, p in enumerate(opis["testy"]):
+                         args = json.loads(json.dumps(p["argumenty"]).replace("{TEST}", json.dumps(str(piask))[1:-1]))
+                         if opis["ryzyko"] == "odczyt":
+-                            wynik = self.faza(kopia, "wykonaj", args=args)
++                            wynik = self.faza(pliki, "wykonaj", izolacja=True, args=args)
+                             if wynik != p["oczekiwane"]:
+                                 raise RuntimeError(f"test {i}: {wynik}")
+                         else:
+-                            przed = self.faza(kopia, "migawka", args=args)
+-                            self.faza(kopia, "wykonaj", args=args)
+-                            if self.faza(kopia, "sprawdz", args=args).get("ok") is not True:
++                            przed = self.faza(pliki, "migawka", izolacja=True, args=args)
++                            self.faza(pliki, "wykonaj", izolacja=True, args=args)
++                            if self.faza(pliki, "sprawdz", izolacja=True, args=args).get("ok") is not True:
+                                 raise RuntimeError(f"test {i}: sprawdz")
+-                            self.faza(kopia, "cofnij", args=args, stan=przed)
+-                            if self.faza(kopia, "migawka", args=args) != przed:
++                            self.faza(pliki, "cofnij", izolacja=True, args=args, stan=przed)
++                            if self.faza(pliki, "migawka", izolacja=True, args=args) != przed:
+                                 raise RuntimeError(f"test {i}: cofnij nie przywraca stanu")
+                     stan, info = "PRZETESTOWANA", f"testy: {len(opis['testy'])}"
+             except Zatrzymano:
+                 raise
+             except Exception as e:
+                 info = f"{type(e).__name__}: {e}"[:500]
+-        self.db.execute("INSERT OR REPLACE INTO propozycje VALUES(?,?,?,?)", (nazwa, skrot, stan, info))
++        self.zat.execute("INSERT OR REPLACE INTO propozycje VALUES(?,?,?,?)", (nazwa, skrot, stan, info))
+         self.log("TEST", nazwa=nazwa, skrot=skrot, stan=stan, info=info)
+         return stan, info
+ 
+     def przeglad_propozycji(self):
+-        """Samodzielny krok agenta: sprawdza propozycje bez uruchamiania ich kodu i prosi o przeglad."""
++        """Krok administracyjny: sprawdza propozycje bez uruchamiania ich kodu i prosi o przeglad."""
++        self._wymagaj_admina()
+         nowe = []
+         for f in sorted((self.dane / "propozycje").iterdir()):
+             if not f.is_dir():
+@@ -917,7 +1083,7 @@
+             except (ValueError, OSError) as e:
+                 self.log("PROPOZYCJA_BLAD", nazwa=f.name, opis=str(e)[:200])
+                 continue
+-            w = self.db.execute("SELECT skrot,stan,opis FROM propozycje WHERE nazwa=?", (f.name,)).fetchone()
++            w = self.zat.execute("SELECT skrot,stan,opis FROM propozycje WHERE nazwa=?", (f.name,)).fetchone()
+             if not w or w[0] != skrot:
+                 w = (skrot, *self.testuj(f.name))
+                 nowe.append((f.name, w[1], w[2]))
+@@ -927,47 +1093,58 @@
+         return nowe
+ 
+     def zainstaluj(self, nazwa, kod):
+-        """Wymaga kodu zatwierdzenia = pierwsze 8 znakow SHA-256 przetestowanej wersji."""
++        """Admin. Kod = pierwsze KOD_DLUGOSC znakow pelnego SHA-256 przetestowanej wersji. Pelny skrot sprawdzany przed i po kopii."""
++        self._wymagaj_admina()
+         self.bramka()
+         f = self.dane / "propozycje" / nazwa
+-        w = self.db.execute("SELECT skrot,stan FROM propozycje WHERE nazwa=?", (nazwa,)).fetchone()
++        w = self.zat.execute("SELECT skrot,stan FROM propozycje WHERE nazwa=?", (nazwa,)).fetchone()
+         if not w or w[1] != "PRZETESTOWANA":
+             raise PermissionError("propozycja nie przeszla testow")
+         if sha_folderu(f) != w[0]:
+             raise PermissionError("propozycja zmieniona po tescie")
+-        if kod != w[0][:8]:
++        if kod != w[0][:KOD_DLUGOSC]:
+             raise PermissionError("bledny kod zatwierdzenia")
+-        cel = self.dane / "umiejetnosci" / f"{nazwa}@{w[0][:16]}"
++        katalog = self.zatwierdzone / "umiejetnosci"
++        cel = katalog / f"{nazwa}@{w[0][:16]}"
+         if not cel.exists():
+-            shutil.copytree(f, cel)
++            tmp = katalog / f"{nazwa}@{w[0][:16]}.tmp"  # F10: kopia pod robocza nazwa, potem atomowe przeniesienie
++            shutil.rmtree(tmp, ignore_errors=True)
++            shutil.copytree(f, tmp)
++            if sha_folderu(tmp) != w[0]:
++                shutil.rmtree(tmp, ignore_errors=True)
++                raise PermissionError("kopia niezgodna")
++            os.replace(tmp, cel)
+         if sha_folderu(cel) != w[0]:
+             raise PermissionError("kopia niezgodna")
+-        stara = self.db.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
+-        if stara and stara[0] != w[0]:
+-            zapisz_atomowo(self.dane / "archiwum" / f"{nazwa}.json", json.dumps(stara))
+-        self.db.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, w[0], cel.name, time.time()))
+-        self.db.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
+-        self.db.execute("UPDATE propozycje SET stan='ZAINSTALOWANA' WHERE nazwa=?", (nazwa,))
++        with self.txz():
++            stara = self.zat.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
++            if stara and stara[0] != w[0]:
++                zapisz_atomowo(self.zatwierdzone / "archiwum" / f"{nazwa}.json", json.dumps(stara))
++            self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, w[0], cel.name, time.time()))
++            self.zat.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
++            self.zat.execute("UPDATE propozycje SET stan='ZAINSTALOWANA' WHERE nazwa=?", (nazwa,))
+         self.log("INSTALACJA", nazwa=nazwa, skrot=w[0])
+ 
+     def wycofaj(self, nazwa):
+-        p = self.dane / "archiwum" / f"{nazwa}.json"
+-        if p.exists():
+-            self.db.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, *json.loads(p.read_text()), time.time()))
+-            p.unlink()
+-        else:
+-            with self.tx():
+-                self.db.execute("DELETE FROM umiejetnosci WHERE nazwa=?", (nazwa,))
+-                self.db.execute("INSERT OR IGNORE INTO wycofane VALUES(?)", (nazwa,))
++        self._wymagaj_admina()
++        p = self.zatwierdzone / "archiwum" / f"{nazwa}.json"
++        with self.txz():
++            if p.exists():
++                self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, *json.loads(p.read_text()), time.time()))
++                p.unlink()
++            else:
++                self.zat.execute("DELETE FROM umiejetnosci WHERE nazwa=?", (nazwa,))
++                self.zat.execute("INSERT OR IGNORE INTO wycofane VALUES(?)", (nazwa,))
+         self.log("WYCOFANIE", nazwa=nazwa)
+ 
+     def przywroc(self, nazwa):
+         """Cofa wycofanie wbudowanej umiejetnosci."""
++        self._wymagaj_admina()
+         if nazwa not in WBUDOWANE:
+             raise KeyError(nazwa)
+-        with self.tx():
+-            self.db.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
+-            self.db.execute("INSERT OR IGNORE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, WBUDOWANE[nazwa], nazwa, time.time()))
++        with self.txz():
++            self.zat.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
++            self.zat.execute("INSERT OR IGNORE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, WBUDOWANE[nazwa], nazwa, time.time()))
+         self.log("PRZYWROCENIE", nazwa=nazwa)
+ 
+     def czekajace(self):
+@@ -981,11 +1158,13 @@
+                 yield mid, z["umiejetnosc"], z.get("argumenty", {}), sha(kanon([mid, u[2], z.get("argumenty", {})]))
+ 
+     def zgoda(self, mid, kod):
++        """Admin. Kod = KOD_DLUGOSC znakow operacji (64 bity), pokazany przy czekajacych."""
++        self._wymagaj_admina()
+         for m, _, _, op in self.czekajace():
+             if m == mid:
+-                if kod != op[:8]:
++                if kod != op[:KOD_DLUGOSC]:
+                     raise PermissionError("bledny kod")
+-                self.db.execute("INSERT OR REPLACE INTO zgody VALUES(?,?)", (op, time.time()))
++                self.zat.execute("INSERT OR REPLACE INTO zgody VALUES(?,?)", (op, time.time()))
+                 return self.log("ZGODA", message_id=mid, operacja=op)
+         raise KeyError(mid)
+ 
+@@ -993,13 +1172,16 @@
+ def main():
+     p = argparse.ArgumentParser(description=f"KOPARKA Technik {WERSJA}")
+     p.add_argument("--dane", default=str(TU / "dane"))
++    p.add_argument("--rola", choices=("run", "admin"), default="run",
++                   help="run: wykonuje zatwierdzone umiejetnosci (domyslnie); admin: zatwierdza (konsola)")
++    p.add_argument("--zatwierdzone", default=None, help="katalog zatwierdzen (domyslnie <dane>\\zatwierdzone)")
+     p.add_argument("--github", metavar="REPO#KARTA", help="skrzynka GitHub zamiast folderu (domyslnie tylko odczyt)")
+     p.add_argument("--zleceniodawca", action="append", default=[], help="konto GitHub, od ktorego wolno przyjac zadanie (domyslnie tylko wlasne)")
+     p.add_argument("--publikuj", action="store_true", help="pozwol pisac ACK i wyniki na karcie GitHub")
+     s = p.add_subparsers(dest="cmd", required=True)
+-    s.add_parser("raz", help="jeden przebieg skrzynki")
+-    x = s.add_parser("petla", help="stala praca"); x.add_argument("--co", type=int, default=30)
+-    for n in ("stop", "wznow", "status", "zgoda"):
++    s.add_parser("raz", help="jeden przebieg skrzynki (rola run)")
++    x = s.add_parser("petla", help="stala praca (rola run)"); x.add_argument("--co", type=int, default=30)
++    for n in ("stop", "wznow", "status", "zgoda", "przeglad"):
+         s.add_parser(n)
+     x = s.add_parser("sesja"); x.add_argument("tryb", choices=TRYBY); x.add_argument("--umiejetnosci", nargs="*", default=[])
+     x.add_argument("--katalogi", nargs="*", default=[]); x.add_argument("--minuty", type=int, default=60)
+@@ -1016,23 +1198,34 @@
+         skrz = SkrzynkaGitHub(repo, karta, a.publikuj, zleceniodawcy=a.zleceniodawca)
+     else:
+         skrz = SkrzynkaFolder(Path(a.dane) / "skrzynka")
+-    t = Technik(a.dane, skrz)
++    podpisz = KlientPodpisu(Path(a.dane) / "podpis") if (a.rola == "run" and a.github) else None
++    try:
++        t = Technik(a.dane, skrz, rola=a.rola, zatwierdzone=a.zatwierdzone, podpisz=podpisz)
++    except RuntimeError as e:  # np. brak zatwierdzen dla roli run
++        sys.exit(f"BLOCKED: {e}")
+     try:
+         return _polecenie(a, t)
+     finally:
+         t.zamknij()
+ 
+ 
++ADMIN_POLECENIA = {"testuj", "zainstaluj", "wycofaj", "przywroc", "zgoda", "sesja", "stop", "wznow", "przeglad"}
++# stop tylko wymaga roli admin: zatrzymanie jest bezpieczniejsze i moze byc zautomatyzowane; wznowienie wymaga klawiatury
++KLAWIATURA_POLECENIA = ADMIN_POLECENIA - {"stop"}
++
++
+ def _polecenie(a, t):
+-    if a.cmd in ("wznow", "sesja", "zgoda", "testuj", "zainstaluj", "wycofaj", "przywroc") and not prawdziwa_konsola():
++    if a.cmd in ADMIN_POLECENIA and t.rola != "admin":
++        sys.exit("BLOCKED: polecenie administracyjne wymaga --rola admin")
++    if a.cmd in ("raz", "petla") and t.rola != "run":
++        sys.exit("BLOCKED: raz i petla wymagaja --rola run (konto wykonawcze)")
++    if a.cmd in KLAWIATURA_POLECENIA and not prawdziwa_konsola():
+         sys.exit("BLOCKED: to polecenie wymaga czlowieka przy klawiaturze")
+     if a.cmd in ("raz", "petla"):
+         t.wylacznosc()
+         while True:
+             try:
+                 w = t.przebieg()
+-                if w != "STOP":
+-                    t.przeglad_propozycji()
+             except Zatrzymano:
+                 w = "STOP"
+             except Exception as e:  # np. brak sieci albo zajeta baza: petla zyje, nastepny obieg sprobuje ponownie
+@@ -1049,10 +1242,12 @@
+         t.wznow_po_stop()
+     elif a.cmd == "sesja":
+         t.ustaw_sesje(a.tryb, a.umiejetnosci, a.katalogi, a.minuty)
++    elif a.cmd == "przeglad":
++        print(json.dumps(t.przeglad_propozycji(), ensure_ascii=False))
+     elif a.cmd == "zgoda":
+         for mid, n, args, op in list(t.czekajace()):
+-            print(f"\n{mid}: {n} {json.dumps(args, ensure_ascii=False)}\nkod: {op[:8]}")
+-            k = input("przepisz kod, aby zatwierdzic (Enter = nie): ").strip()
++            print(f"\n{mid}: {n} {json.dumps(args, ensure_ascii=False)}\nkod: {op[:KOD_DLUGOSC]}")
++            k = input(f"przepisz {KOD_DLUGOSC} znakow, aby zatwierdzic (Enter = nie): ").strip()
+             if k:
+                 t.zgoda(mid, k)
+     elif a.cmd == "testuj":
+@@ -1066,16 +1261,16 @@
+         if input("Uruchomic test tego kodu? wpisz TAK: ") == "TAK":
+             print(t.testuj(a.nazwa, po_przegladzie=True, pliki=pliki))
+     elif a.cmd == "zainstaluj":
+-        w = t.db.execute("SELECT skrot,stan,opis FROM propozycje WHERE nazwa=?", (a.nazwa,)).fetchone()
++        w = t.zat.execute("SELECT skrot,stan,opis FROM propozycje WHERE nazwa=?", (a.nazwa,)).fetchone()
+         print(w)
+-        t.zainstaluj(a.nazwa, input("przepisz pierwsze 8 znakow SHA-256, aby zatwierdzic: ").strip())
++        t.zainstaluj(a.nazwa, input(f"przepisz pierwsze {KOD_DLUGOSC} znakow SHA-256, aby zatwierdzic: ").strip())
+     elif a.cmd == "wycofaj":
+         t.wycofaj(a.nazwa)
+     elif a.cmd == "przywroc":
+         t.przywroc(a.nazwa)
+-    print(json.dumps({"stop": (t.dane / "STOP").exists(), "sesja": t.sesja(),
+-                      "umiejetnosci": [r[0] for r in t.db.execute("SELECT nazwa FROM umiejetnosci")],
+-                      "propozycje": t.db.execute("SELECT nazwa,stan,opis FROM propozycje").fetchall(),
++    print(json.dumps({"stop": (t.zatwierdzone / "STOP").exists(), "rola": t.rola, "sesja": t.sesja(),
++                      "umiejetnosci": [r[0] for r in t.zat.execute("SELECT nazwa FROM umiejetnosci")],
++                      "propozycje": t.zat.execute("SELECT nazwa,stan,opis FROM propozycje").fetchall(),
+                       "zadania": t.db.execute("SELECT message_id,stan FROM zadania").fetchall(),
+                       "wychodzace": t.db.execute("SELECT typ,dotyczy,stan,proby,coalesce(dowod,blad) FROM wychodzace").fetchall()}, ensure_ascii=False, indent=2))
+ 
+Only in p4/technik/testy: test_bezpieczenstwo_p4.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_diagnoza_srodowisko.py p4/technik/testy/test_diagnoza_srodowisko.py
+--- p3/technik/testy/test_diagnoza_srodowisko.py	2026-12-26 23:15:01.103498169 +0000
++++ p4/technik/testy/test_diagnoza_srodowisko.py	2026-12-27 00:55:59.903491716 +0000
+@@ -1,4 +1,6 @@
+ """0.1.6: srodowisko PowerShell dla diagnoza_systemu. Dziala tez poza Windows (sprawdza budowe srodowiska, nie uruchamia PowerShell)."""
++import sys as _sys
++_sys.dont_write_bytecode = True  # 0.1.8-p4: bez __pycache__ w umiejetnosciach
+ import importlib.util, os, sys, unittest
+ from pathlib import Path, PureWindowsPath
+ from unittest import mock
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_017.py p4/technik/testy/test_regresja_017.py
+--- p3/technik/testy/test_regresja_017.py	2026-12-26 23:15:01.103547216 +0000
++++ p4/technik/testy/test_regresja_017.py	2026-12-27 00:55:59.903143011 +0000
+@@ -1,4 +1,6 @@
+ """0.1.7: blad PowerShell = BLOCKED (nigdy RESULT); instalator i zadanie testowe oceniaja tresc wyniku, nie sam typ."""
++import sys as _sys
++_sys.dont_write_bytecode = True  # 0.1.8-p4: bez __pycache__ w umiejetnosciach
+ import importlib.util, json, os, re, shutil, subprocess, sys, tempfile, unittest
+ from pathlib import Path
+ from unittest import mock
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_018.py p4/technik/testy/test_regresja_018.py
+--- p3/technik/testy/test_regresja_018.py	2026-12-26 23:15:01.104035697 +0000
++++ p4/technik/testy/test_regresja_018.py	2026-12-27 00:55:59.903252387 +0000
+@@ -1,4 +1,6 @@
+ """0.1.8: tekst w stderr przy exit 0 to BLOCKED; typy pol JSON sa sprawdzane (listy slownikow, slownik czasy_s)."""
++import sys as _sys
++_sys.dont_write_bytecode = True  # 0.1.8-p4: bez __pycache__ w umiejetnosciach
+ import importlib.util, json, sys, unittest
+ from pathlib import Path
+ 
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_p3.py p4/technik/testy/test_regresja_p3.py
+--- p3/technik/testy/test_regresja_p3.py	2026-12-26 23:15:28.992619280 +0000
++++ p4/technik/testy/test_regresja_p3.py	2026-12-27 00:55:59.902999712 +0000
+@@ -35,7 +35,7 @@
+         def slad(self_):
+             zamkniecia.append(True); oryg(self_)
+         with mock.patch.object(T.Technik, "zamknij", slad), \
+-             mock.patch.object(sys, "argv", ["x", "--dane", str(self.dane), "status"]), \
++             mock.patch.object(sys, "argv", ["x", "--dane", str(self.dane), "--rola", "admin", "status"]), \
+              contextlib.redirect_stdout(io.StringIO()):
+             T.main()
+         self.assertEqual(len(zamkniecia), 1)
+@@ -49,7 +49,7 @@
+     def test_main_bez_ostrzezenia_resourcewarning(self):
+         with warnings.catch_warnings(record=True) as w:
+             warnings.simplefilter("always")
+-            with mock.patch.object(sys, "argv", ["x", "--dane", str(self.dane), "status"]), \
++            with mock.patch.object(sys, "argv", ["x", "--dane", str(self.dane), "--rola", "admin", "status"]), \
+                  contextlib.redirect_stdout(io.StringIO()):
+                 T.main()
+             gc.collect()
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_technik.py p4/technik/testy/test_technik.py
+--- p3/technik/testy/test_technik.py	2026-12-26 23:15:28.988793154 +0000
++++ p4/technik/testy/test_technik.py	2026-12-27 00:55:59.902860864 +0000
+@@ -1,4 +1,5 @@
+-import faulthandler, json, os, subprocess, sys, tempfile, unittest
++import faulthandler, hashlib, hmac, json, os, subprocess, sys, tempfile, unittest
++sys.dont_write_bytecode = True  # 0.1.8-p4: bez __pycache__ w katalogach umiejetnosci
+ from unittest import mock
+ from pathlib import Path
+ KOD = Path(__file__).resolve().parents[1]
+@@ -76,7 +77,7 @@
+         self.t.ustaw_sesje("KONTROLNY", [], [self.pole]); self.konf(); self.t.przebieg()
+         self.assertEqual(self.stan("m1")[0], "CZEKA"); self.assertFalse(self.plik.exists())
+         with self.assertRaises(PermissionError): self.t.zgoda("m1", "00000000")
+-        self.t.zgoda("m1", list(self.t.czekajace())[0][3][:8]); self.t.przebieg()
++        self.t.zgoda("m1", list(self.t.czekajace())[0][3][:16]); self.t.przebieg()
+         self.assertEqual(self.stan("m1")[0], "WYKONANE")
+         self.konf("m2"); self.t.przebieg()
+         self.assertEqual(self.stan("m2")[0], "CZEKA")
+@@ -167,29 +168,29 @@
+     def test_pelny_cykl(self):
+         self.zlec("m1", "suma_liczb", l=[1, 2]); self.t.przebieg()
+         self.assertEqual(self.stan("m1")[1]["kod"], "BRAK_UMIEJETNOSCI")
+-        self.assertTrue((self.t.dane / "propozycje/suma_liczb.spec.json").exists())
++        self.assertTrue((self.t.dane / "zapotrzebowania/suma_liczb.spec.json").exists())
+         f = self.propozycja("suma_liczb", self.DOBRY, testy=self.TESTY)
+         self.assertEqual(self.t.przeglad_propozycji()[0][1], "DO_PRZEGLADU")
+-        with self.assertRaises(PermissionError): self.t.zainstaluj("suma_liczb", T.sha_folderu(f)[:8])  # bez testu nie ma instalacji
++        with self.assertRaises(PermissionError): self.t.zainstaluj("suma_liczb", T.sha_folderu(f)[:16])  # bez testu nie ma instalacji
+         self.assertEqual(self.przejrzyj("suma_liczb")[0], "PRZETESTOWANA")
+         self.assertEqual(self.t.przeglad_propozycji(), [])
+         self.zlec("m2", "suma_liczb", l=[4, 5]); self.t.przebieg()
+         self.assertEqual(self.stan("m2")[0], "BLOCKED")  # bez zatwierdzenia nie dziala
+         with self.assertRaises(PermissionError): self.t.zainstaluj("suma_liczb", "zlykod0")
+-        self.t.zainstaluj("suma_liczb", T.sha_folderu(f)[:8])
++        self.t.zainstaluj("suma_liczb", T.sha_folderu(f)[:16])
+         self.zlec("m3", "suma_liczb", l=[4, 5]); self.t.przebieg()
+         self.assertEqual(self.stan("m3")[1]["wynik"], {"suma": 9})
+         self.t.wycofaj("suma_liczb"); self.assertIsNone(self.t.wczytaj("suma_liczb"))
+ 
+     def test_zmiana_po_tescie_uniewaznia(self):
+         f = self.propozycja("suma_liczb", self.DOBRY, testy=self.TESTY); self.przejrzyj("suma_liczb")
+-        kod = T.sha_folderu(f)[:8]; (f / "kod.py").write_text(self.DOBRY + "#x\n")
++        kod = T.sha_folderu(f)[:16]; (f / "kod.py").write_text(self.DOBRY + "#x\n")
+         with self.assertRaises(PermissionError): self.t.zainstaluj("suma_liczb", kod)
+ 
+     def test_podmiana_po_instalacji(self):
+         f = self.propozycja("suma_liczb", self.DOBRY, testy=self.TESTY); self.przejrzyj("suma_liczb")
+-        self.t.zainstaluj("suma_liczb", T.sha_folderu(f)[:8])
+-        (self.t.wczytaj("suma_liczb")[0] / "kod.py").write_text("def wykonaj(args): return {}")
++        self.t.zainstaluj("suma_liczb", T.sha_folderu(f)[:16])
++        (next((self.t.zatwierdzone / "umiejetnosci").glob("suma_liczb@*")) / "kod.py").write_text("def wykonaj(args): return {}")
+         self.zlec("m1", "suma_liczb", l=[1]); self.t.przebieg()
+         self.assertEqual(self.stan("m1")[1]["kod"], "NIEZGODNY_SHA")
+ 
+@@ -316,9 +317,9 @@
+ 
+     def test_stop_zatrzymuje_wysylke_nie_gubi(self):
+         self.przebieg(publikuj=False)
+-        (self.r / "g" / "STOP").touch()
++        (self.r / "g" / "zatwierdzone" / "STOP").touch()
+         self.assertEqual((self.przebieg()[0], self.typy()), ("STOP", []))
+-        (self.r / "g" / "STOP").unlink(); self.przebieg()
++        (self.r / "g" / "zatwierdzone" / "STOP").unlink(); self.przebieg()
+         self.assertEqual(self.typy(), ["ACK", "RESULT"])
+ 
+     def test_odpowiedz_wraca_tylko_do_swojej_skrzynki(self):
+@@ -385,7 +386,7 @@
+ 
+     def test_podrobiony_ack_bez_klucza(self):
+         """Inny agent na tym samym koncie zna format, ale nie zna klucza podpisu."""
+-        obcy = T.SkrzynkaGitHub("a/b", 1); obcy.sekret = b"x" * 32
++        obcy = T.SkrzynkaGitHub("a/b", 1); obcy.podpisz = lambda c: hmac.new(b"x" * 32, c.encode(), hashlib.sha256).hexdigest()
+         d = json.loads(self.karta.read_text())
+         d["kom"].append({"id": 2, "user": {"login": "konto-technika"}, "body": obcy.tresc(
+             {"typ": "ACK", "task_id": "T", "dotyczy": "g1", "od": "TECHNIK", "do": "TEST", "znaczenie": "odebrano, nie oznacza wykonania"})})
+@@ -492,7 +493,9 @@
+     def test_10_przeniesiony_program(self):
+         import shutil
+         a, b = self.r / "A", self.r / "B"; shutil.copytree(KOD, a, ignore=shutil.ignore_patterns("*.log"))
+-        cli = lambda k: subprocess.run([sys.executable, "-B", str(k / "technik.py"), "raz"], capture_output=True, stdin=subprocess.DEVNULL).returncode
++        # 0.1.8-p4: zatwierdzenia tworzy rola admin, potem wykonuje rola run
++        cli = lambda k: (subprocess.run([sys.executable, "-B", str(k / "technik.py"), "--rola", "admin", "status"], capture_output=True, stdin=subprocess.DEVNULL),
++                         subprocess.run([sys.executable, "-B", str(k / "technik.py"), "--rola", "run", "raz"], capture_output=True, stdin=subprocess.DEVNULL))[1].returncode
+         self.assertEqual(cli(a), 0); a.rename(b)
+         (b / "dane/skrzynka/wejscie/z.json").write_text(json.dumps({"task_id": "T", "message_id": "z", "umiejetnosc": "diagnoza_systemu"}))
+         self.assertEqual(cli(b), 0); self.assertEqual(len(list((b / "dane/skrzynka/wyjscie").glob("RESULT_*"))), 1)
+@@ -502,12 +505,12 @@
+ 
+     def test_11_stop_nie_zjada_zgody(self):
+         self.t.ustaw_sesje("KONTROLNY", [], [self.pole]); self.konf(); self.t.przebieg()
+-        kod = list(self.t.czekajace())[0][3][:8]; self.t.zgoda("m1", kod)
++        kod = list(self.t.czekajace())[0][3][:16]; self.t.zgoda("m1", kod)
+         org = self.t.faza; self.t.faza = lambda *a, **k: (self.t.stop(), org(*a, **k))[1]
+         self.assertEqual(self.t.przebieg(), "STOP"); self.assertFalse(self.plik.exists())
+         self.t.faza = org; self.t.wznow_po_stop(); self.t.przebieg()
+         self.assertEqual(self.stan("m1")[0], "WYKONANE")
+-        self.assertEqual(self.t.db.execute("SELECT count(*) FROM zgody").fetchone()[0], 0)
++        self.assertEqual(self.t.zat.execute("SELECT count(*) FROM zgody").fetchone()[0], 0)
+ 
+     def test_12_status_w_starej_stronie_kodowej(self):
+         (self.s.we / "e.json").write_text(json.dumps({"task_id": "T", "message_id": "z\U0001F69C", "umiejetnosc": "diagnoza_systemu"}))
+@@ -560,7 +563,7 @@
+         with mock.patch.object(T, "prawdziwa_konsola", lambda: True), mock.patch("builtins.input", wpisz), \
+              mock.patch.object(sys, "argv", ["x", "--dane", str(self.t.dane), "testuj", "niewinna"]), contextlib.redirect_stdout(b): T.main()
+         self.assertFalse(slad.exists()); self.assertIn("umiejetnosc.json", b.getvalue())
+-        with self.assertRaises(PermissionError): self.t.zainstaluj("niewinna", T.sha_folderu(f)[:8])
++        with self.assertRaises(PermissionError): self.t.zainstaluj("niewinna", T.sha_folderu(f)[:16])
+ 
+     def test_A_ukryte_znaki_widoczne(self):
+         self.assertEqual(T.widoczny("a\x1b[2K\rb\u202ec\n"), "a\\u001b[2K\\u000db\\u202ec\n")
+@@ -652,7 +655,7 @@
+ 
+     def test_N06_zgoda_tylko_dla_jednego_zadania(self):
+         self.t.ustaw_sesje("KONTROLNY", [], [self.pole]); self.konf("m1"); self.konf("m2"); self.t.przebieg()
+-        op = {x[0]: x[3] for x in self.t.czekajace()}; self.t.zgoda("m2", op["m2"][:8]); self.t.przebieg()  # m1 jest wczesniejsze, wiec pierwsze skorzystaloby z cudzej zgody
++        op = {x[0]: x[3] for x in self.t.czekajace()}; self.t.zgoda("m2", op["m2"][:16]); self.t.przebieg()  # m1 jest wczesniejsze, wiec pierwsze skorzystaloby z cudzej zgody
+         self.assertEqual((self.stan("m1")[0], self.stan("m2")[0]), ("CZEKA", "WYKONANE"))
+ 
+ 
+Only in p3/technik: testy.log
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/uruchom.py p4/technik/uruchom.py
+--- p3/technik/uruchom.py	2026-12-26 23:15:01.104344111 +0000
++++ p4/technik/uruchom.py	2026-12-27 00:54:43.657667564 +0000
+@@ -1,12 +1,17 @@
+-"""Uruchamia jedna faze jednej umiejetnosci w osobnym procesie. stdin/stdout: JSON."""
+-import importlib.util, json, sys
++"""Uruchamia jedna faze jednej umiejetnosci w osobnym procesie.
++stdin: JSON {"kod": <base64 kod.py>, "dane": {...}}; argv[1] = nazwa fazy. stdout: wynik JSON.
++0.1.8-p4 (F2, F3): kod wykonywany z bajtow, bez importlib i bez __pycache__ (podrzucony .pyc nie ma wplywu)."""
++import base64, json, sys, types
++
+ 
+ def main():
+-    spec = importlib.util.spec_from_file_location("umiejetnosc", sys.argv[1])
+-    modul = importlib.util.module_from_spec(spec)
+-    dane = json.load(sys.stdin)
++    zadanie = json.load(sys.stdin)
++    kod = base64.b64decode(zadanie["kod"])
++    dane = zadanie["dane"]
+     wyjscie, sys.stdout = sys.stdout, sys.stderr  # print() umiejetnosci nie psuje wyniku
+-    spec.loader.exec_module(modul)
+-    json.dump(getattr(modul, sys.argv[2])(**dane), wyjscie, ensure_ascii=True)
++    modul = types.ModuleType("umiejetnosc")
++    exec(compile(kod, "kod.py", "exec"), modul.__dict__)
++    json.dump(getattr(modul, sys.argv[1])(**dane), wyjscie, ensure_ascii=True)
++
+ 
+ main()
+Only in p3/technik: zabicia_odczyt.log
+Only in p3/technik: zabicia_zmiana.log
+diff exit=1 (1=roznice)

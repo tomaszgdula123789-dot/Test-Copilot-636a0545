@@ -78,3 +78,10 @@ Plik stanu prowadzony w tym pliku. Po przerwaniu sesji wznowić od sekcji „Nas
 - Nie wykonano: instalacji, uruchamiania TECHNIKA, testów propozycji, zmian NTFS/rejestru/kont, odczytu kluczy. Paczka 0.1.8-p3 bez zmian.
 - Niezweryfikowane na Windows: zachowanie NTFS wobec `0o600`, otwarcie bazy `mode=ro` w katalogu tylko-do-odczytu, AppContainer z Pythonem, junctions, limity Job Objects.
 - Produkcja: STOP. Próba na ASUS-ie: wymaga nowej zgody.
+
+## KOP-TECH-SEC-01 — paczka 0.1.8-p4 (27.12.2026): STATUS W TOKU
+- Paczka: `02_RAPORTY/KOP-TECH-SEC-01/poprawka-p4/KOP-TECH-01_Technik_v0.1.8-p4.zip`, SHA-256 `0ee4f83ef236e51e146ffb0c44a5042997ec6f60bc90c07021ebe3fdeb4e95ae`. Manifest 25/25 OK na czystym rozpakowaniu.
+- Wdrożono: F1 (zatwierdzenia w `zatwierdzenia.db`, rola run ro), F2 (lista zamknięta plików, bez bytecode), F3 (jeden odczyt, wykonanie z bajtów), separacja podpisu (`podpisujacy.py`, rola run bez klucza), izolacja testów (TEMP + Job Object, NIEZWERYFIKOWANE), kod zgody 16 znaków, STOP w zatwierdzeniach, CLI z rolami.
+- Zestaw: `testy/test_bezpieczenstwo_p4.py` (20 testów + 1 acceptance K4); istniejące testy dopasowane mechanicznie.
+- NIE uruchomiono (zakaz zlecenia). Wynik: oczekiwany zgodnie z `KRYTERIA_ODBIORU_p4.md`; audytor uruchamia i zgłasza.
+- Produkcja: STOP. Próba ASUS: nie wykonana, wymaga kont, ACL i zgody Tomka.
