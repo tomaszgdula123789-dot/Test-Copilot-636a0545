@@ -87,7 +87,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/instaluj.py p5/technik
      (robocze / "instalacja.log").write_text(json.dumps({"czas": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "python": sys.version, "cel": str(cel), "pliki": n,
 diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/podpisujacy.py p5/technik/podpisujacy.py
 --- p4/technik/podpisujacy.py	2026-12-27 00:54:52.343910885 +0000
-+++ p5/technik/podpisujacy.py	2026-12-27 01:12:57.052842111 +0000
++++ p5/technik/podpisujacy.py	2026-12-27 01:17:10.327723319 +0000
 @@ -6,11 +6,12 @@
  Uzycie (konsola administratora, raz):
    py podpisujacy.py init --klucz <plik>
@@ -103,7 +103,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/podpisujacy.py p5/tech
    Zadanie w zlym formacie jest kasowane bez podpisu.
  
  Klucz nigdy nie jest drukowany ani kopiowany. Wynik: liczby podpisanych i odrzuconych.
-@@ -59,9 +60,10 @@
+@@ -59,26 +60,33 @@
      return None
  
  
@@ -116,19 +116,40 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/podpisujacy.py p5/tech
      podpisane = odrzucone = 0
      for req in sorted(zadania.glob("*.req")):
          ident = req.stem
-@@ -74,9 +76,9 @@
+         try:
++            # R8: rozmiar sprawdzany przed odczytem (duzy plik nie trafia do pamieci)
++            if req.stat().st_size > MAX_BAJTOW:
++                odrzucone += 1
++                req.unlink(missing_ok=True)
++                continue
+             bajty = req.read_bytes()
+-        except OSError:
+-            continue  # zapisywany albo zablokowany: nastepny obieg
+-        if not ID_RE.fullmatch(ident) or hashlib.sha256(bajty).hexdigest() != ident or walidacja(bajty):
+-            odrzucone += 1
++            if not ID_RE.fullmatch(ident) or hashlib.sha256(bajty).hexdigest() != ident or walidacja(bajty):
++                odrzucone += 1
++                req.unlink(missing_ok=True)
++                continue
++            sig = hmac.new(klucz, bajty, hashlib.sha256).hexdigest()
++            tmp = odpowiedzi / f"{ident}.sig.tmp"
++            tmp.write_text(sig, encoding="ascii")
++            os.replace(tmp, odpowiedzi / f"{ident}.sig")
              req.unlink(missing_ok=True)
++            podpisane += 1
++        except OSError:
++            # R8: blad systemu plikow dotyczy jednego zadania; petla nie pada
              continue
-         sig = hmac.new(klucz, bajty, hashlib.sha256).hexdigest()
+-        sig = hmac.new(klucz, bajty, hashlib.sha256).hexdigest()
 -        tmp = zadania / f"{ident}.sig.tmp"
-+        tmp = odpowiedzi / f"{ident}.sig.tmp"
-         tmp.write_text(sig, encoding="ascii")
+-        tmp.write_text(sig, encoding="ascii")
 -        os.replace(tmp, zadania / f"{ident}.sig")
-+        os.replace(tmp, odpowiedzi / f"{ident}.sig")
-         req.unlink(missing_ok=True)
-         podpisane += 1
+-        req.unlink(missing_ok=True)
+-        podpisane += 1
      return podpisane, odrzucone
-@@ -87,6 +89,7 @@
+ 
+ 
+@@ -87,6 +95,7 @@
      sub = p.add_subparsers(dest="cmd", required=True)
      x = sub.add_parser("init"); x.add_argument("--klucz", required=True)
      x = sub.add_parser("uruchom"); x.add_argument("--klucz", required=True); x.add_argument("--zadania", required=True)
@@ -136,7 +157,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/podpisujacy.py p5/tech
      x.add_argument("--co", type=float, default=1.0); x.add_argument("--jednorazowo", action="store_true")
      a = p.parse_args()
      if a.cmd == "init":
-@@ -95,7 +98,7 @@
+@@ -95,7 +104,7 @@
          return
      klucz = wczytaj_klucz(a.klucz)
      while True:
@@ -147,7 +168,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/podpisujacy.py p5/tech
              return
 diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/technik.py p5/technik/technik.py
 --- p4/technik/technik.py	2026-12-27 00:56:45.635057768 +0000
-+++ p5/technik/technik.py	2026-12-27 01:14:07.320983147 +0000
++++ p5/technik/technik.py	2026-12-27 01:17:10.328167024 +0000
 @@ -9,7 +9,7 @@
  import argparse, ast, base64, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
  from pathlib import Path
@@ -225,7 +246,20 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/technik.py p5/technik/
          kod = pliki.get("kod.py")
          if kod is None:
              raise RuntimeError(f"{faza}: brak kod.py")
-@@ -1109,11 +1119,14 @@
+@@ -976,7 +986,11 @@
+         """Po restarcie: przerwana zmiana nie jest powtarzana. Sprawdz albo cofnij."""
+         for mid, tresc, mig in self.db.execute("SELECT message_id,tresc,migawka FROM zadania WHERE stan='W_TOKU'").fetchall():
+             z = json.loads(tresc)
+-            args, stan = z.get("argumenty", {}), json.loads(mig)
++            args = z.get("argumenty", {})
++            if not mig:  # R14: brak migawki = nie wiadomo, co cofnac; zglos zamiast wyjatku w kazdym obiegu
++                self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE", "opis": "brak migawki przerwanej zmiany", "propozycja": "przywroc recznie"})
++                continue
++            stan = json.loads(mig)
+             try:
+                 pliki, _, _ = self.wczytaj(z["umiejetnosc"])
+                 ok = self.faza(pliki, "sprawdz", args=args).get("ok") is True
+@@ -1109,20 +1123,24 @@
          if not cel.exists():
              tmp = katalog / f"{nazwa}@{w[0][:16]}.tmp"  # F10: kopia pod robocza nazwa, potem atomowe przeniesienie
              shutil.rmtree(tmp, ignore_errors=True)
@@ -244,7 +278,32 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/technik.py p5/technik/
          if sha_folderu(cel) != w[0]:
              raise PermissionError("kopia niezgodna")
          with self.txz():
-@@ -1171,10 +1184,10 @@
+             stara = self.zat.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
+-            if stara and stara[0] != w[0]:
+-                zapisz_atomowo(self.zatwierdzone / "archiwum" / f"{nazwa}.json", json.dumps(stara))
+             self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, w[0], cel.name, time.time()))
+             self.zat.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
+             self.zat.execute("UPDATE propozycje SET stan='ZAINSTALOWANA' WHERE nazwa=?", (nazwa,))
++        # R13: archiwum po zatwierdzeniu; przerwanie miedzy nimi nie gubi wersji (zapis atomowy)
++        if stara and stara[0] != w[0]:
++            zapisz_atomowo(self.zatwierdzone / "archiwum" / f"{nazwa}.json", json.dumps(stara))
+         self.log("INSTALACJA", nazwa=nazwa, skrot=w[0])
+ 
+     def wycofaj(self, nazwa):
+@@ -1131,10 +1149,11 @@
+         with self.txz():
+             if p.exists():
+                 self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, *json.loads(p.read_text()), time.time()))
+-                p.unlink()
+             else:
+                 self.zat.execute("DELETE FROM umiejetnosci WHERE nazwa=?", (nazwa,))
+                 self.zat.execute("INSERT OR IGNORE INTO wycofane VALUES(?)", (nazwa,))
++        if p.exists():  # R13: usuniecie archiwum dopiero po zatwierdzeniu
++            p.unlink()
+         self.log("WYCOFANIE", nazwa=nazwa)
+ 
+     def przywroc(self, nazwa):
+@@ -1171,10 +1190,10 @@
  
  def main():
      p = argparse.ArgumentParser(description=f"KOPARKA Technik {WERSJA}")
@@ -257,7 +316,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/technik.py p5/technik/
      p.add_argument("--github", metavar="REPO#KARTA", help="skrzynka GitHub zamiast folderu (domyslnie tylko odczyt)")
      p.add_argument("--zleceniodawca", action="append", default=[], help="konto GitHub, od ktorego wolno przyjac zadanie (domyslnie tylko wlasne)")
      p.add_argument("--publikuj", action="store_true", help="pozwol pisac ACK i wyniki na karcie GitHub")
-@@ -1190,6 +1203,10 @@
+@@ -1190,6 +1209,10 @@
      x = s.add_parser("wycofaj"); x.add_argument("nazwa")
      x = s.add_parser("przywroc"); x.add_argument("nazwa")
      a = p.parse_args()
