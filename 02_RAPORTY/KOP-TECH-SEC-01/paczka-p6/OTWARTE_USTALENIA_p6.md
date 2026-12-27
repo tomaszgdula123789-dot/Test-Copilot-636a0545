@@ -19,6 +19,6 @@ Odrzucone twierdzenia przeglądu (błędne): test `test_zatwierdzenia_wymagaja_k
 - B2 (dokumentacja sprzeczna z kodem): **naprawione** — komenda startu podpisującego z wszystkimi argumentami; usunięto stały tekst o `stan.db`; README zaktualizowany.
 - B3 (podpisujący `--jednorazowo` nie kończył się przy błędzie; błąd bez komunikatu): **naprawione** — komunikat i typ w logu; `--jednorazowo` kończy się kodem 1; test.
 - B1 (osierocone żądania): **decyzja do Tomka**, udokumentowana.
-- B4 (brak blokady między wieloma podpisującymi): założenie jednego podpisującego, **do udokumentowania** w procedurze (zrobione w §0e? — nie: pozostaje do decyzji).
+- B4 (brak blokady między wieloma podpisującymi): założenie **jednego podpisującego** na raz. Nie jest jeszcze wymuszone blokadą; wymaga decyzji Tomka (blokada O_EXCL albo zakaz uruchamiania dwóch instancji).
 - B5/B6: poza zakresem poprawek; B6 (dwa źródła prawdy `zuzyte`) opisane w README jako informacyjne.
 - Werdykt przeglądu: NOT ACCEPTABLE. **Po poprawkach ponowny przegląd nie został uruchomiony** — odbiór wymaga nowej recenzji.
