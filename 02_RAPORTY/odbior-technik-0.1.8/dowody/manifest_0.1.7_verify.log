@@ -1,0 +1,25 @@
+INSTALUJ.cmd: OK
+PROBA_WINDOWS.md: OK
+README.md: OK
+instaluj.py: OK
+technik.py: OK
+testy.log: OK
+testy/atrapa_gh.py: OK
+testy/dowod_bledu.py: OK
+testy/dowod_niekompletny.py: OK
+testy/dowod_odczytu.py: OK
+testy/test_diagnoza_srodowisko.py: OK
+testy/test_regresja_017.py: OK
+testy/test_technik.py: OK
+testy/test_zabicia.py: OK
+umiejetnosci/diagnoza_systemu/kod.py: OK
+umiejetnosci/diagnoza_systemu/umiejetnosc.json: OK
+umiejetnosci/ustaw_konfiguracje/kod.py: OK
+umiejetnosci/ustaw_konfiguracje/umiejetnosc.json: OK
+umiejetnosci/utworz_folder/kod.py: OK
+umiejetnosci/utworz_folder/umiejetnosc.json: OK
+uruchom.py: OK
+zabicia_odczyt.log: OK
+zabicia_zmiana.log: OK
+zadanie_testowe.py: OK
+sha256sum -c exit=0

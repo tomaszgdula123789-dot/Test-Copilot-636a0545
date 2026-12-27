@@ -1,0 +1,10 @@
+# Laboratorium: czy podrzucony bytecode w __pycache__ wykonuje sie przy niezmienionym skrocie folderu?
+# Syntetyczny katalog w scratchpadzie. Nie uruchamiano TECHNIKA, nie uruchamiano testow propozycji.
+# Mechanizm uruchom.py: spec_from_file_location + exec_module, z flagami -I -B.
+# Skrot folderu: regula pliki_folderu/sha_plikow z technik.py (pomija __pycache__, linia 234).
+## WYNIK (wydruk z uruchomienia)
+rozmiar kod.py: 38 | rozmiar zrodla zlosliwego: 38
+skrot folderu (regula programu): dd83394ed034475a7465b55bf07aec8c7ca92c95c59fc5b152c1ef441ba4e79f
+sciezka pyc: kod/__pycache__/kod.cpython-313.pyc
+stdout: wynik wykonania: EVILL | exit: 0
+zawartosc kod.py (ostatnia linia):     return "legit"

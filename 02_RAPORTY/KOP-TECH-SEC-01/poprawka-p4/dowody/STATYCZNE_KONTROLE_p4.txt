@@ -1,0 +1,11 @@
+KONTROLA STATYCZNA (ast + grep). Bez importu i bez uruchamiania TECHNIKA ani testow.
+- kompilacja (bez wykonania): OK technik.py
+- kompilacja (bez wykonania): OK podpisujacy.py
+- kompilacja (bez wykonania): OK uruchom.py
+- kompilacja (bez wykonania): OK instaluj.py
+- kompilacja (bez wykonania): OK zadanie_testowe.py
+- kompilacja (bez wykonania): OK testy/test_bezpieczenstwo_p4.py
+- funkcje/metody w technik.py: 85
+- wersja: ['0.1.8-p4']
+- grep: brak pozostalosci starego modelu (self.sekret, _klucz_podpisu, STOP w dane, faza(folder/kopia), zapisy do tabel zatwierdzen na stan.db): OK
+- znane falszywe alarmy analizatora nazw: 'blokada' (funkcja zagniezdzona w _obsluz) — zamkniecie, nie blad

@@ -1,0 +1,20 @@
+test_blokada_umiejetnosci_daje_BLOCKED_nie_RESULT (__main__.Kopia.test_blokada_umiejetnosci_daje_BLOCKED_nie_RESULT) ... ok
+test_instalator_odrzuca_RESULT_z_bledem (__main__.Kopia.test_instalator_odrzuca_RESULT_z_bledem) ... ok
+test_instalator_przepuszcza_poprawny (__main__.Kopia.test_instalator_przepuszcza_poprawny) ... ok
+test_blad_w_stderr_mimo_exit_0 (__main__.OcenaPowerShell.test_blad_w_stderr_mimo_exit_0) ... ok
+test_brak_klucza_albo_pole_blad (__main__.OcenaPowerShell.test_brak_klucza_albo_pole_blad) ... ok
+test_niezerowy_exit (__main__.OcenaPowerShell.test_niezerowy_exit) ... ok
+test_poprawny (__main__.OcenaPowerShell.test_poprawny) ... ok
+test_pusty_i_zepsuty_wynik (__main__.OcenaPowerShell.test_pusty_i_zepsuty_wynik) ... ok
+test_sam_postep_w_stderr_nie_jest_bledem (__main__.OcenaPowerShell.test_sam_postep_w_stderr_nie_jest_bledem) ... ok
+test_reguly (__main__.TrescWyniku.test_reguly) ... ok
+test_blad_powershell_to_blokada (__main__.WykonajNaWindows.test_blad_powershell_to_blokada) ... ok
+test_brak_powershell_to_blokada (__main__.WykonajNaWindows.test_brak_powershell_to_blokada) ... ok
+test_limit_czasu_to_blokada (__main__.WykonajNaWindows.test_limit_czasu_to_blokada) ... ok
+test_poprawny_wynik_to_dane (__main__.WykonajNaWindows.test_poprawny_wynik_to_dane) ... ok
+test_pusty_wynik_to_blokada (__main__.WykonajNaWindows.test_pusty_wynik_to_blokada) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.726s
+
+OK

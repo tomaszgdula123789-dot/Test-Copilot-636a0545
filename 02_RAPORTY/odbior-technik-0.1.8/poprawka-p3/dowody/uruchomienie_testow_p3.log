@@ -1,0 +1,23 @@
+Srodowisko: Linux 6.18.44-fc-v5705, Python 3.13.18
+Zip sha256 6c44afd18ae4e0860fde9cf146b23a4b5b986eab99753864f863f69ae94864d5
+
+$ python3 -B testy/test_technik.py  EXIT_CODE=0
+Ran 72 tests in 27.065s
+OK
+
+$ python3 -B testy/test_regresja_017.py  EXIT_CODE=0
+Ran 15 tests in 0.486s
+OK
+
+$ python3 -B testy/test_regresja_018.py  EXIT_CODE=0
+Ran 25 tests in 0.017s
+OK
+
+$ python3 -B testy/test_regresja_p3.py  EXIT_CODE=0
+Ran 4 tests in 0.065s
+OK
+
+$ python3 -B testy/test_diagnoza_srodowisko.py  EXIT_CODE=0
+Ran 3 tests in 0.008s
+OK
+Suma testow: 119

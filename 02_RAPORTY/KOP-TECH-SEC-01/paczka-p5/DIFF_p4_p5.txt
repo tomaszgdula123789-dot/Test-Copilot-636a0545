@@ -1,0 +1,931 @@
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/PROBA_WINDOWS.md p5r2/technik/PROBA_WINDOWS.md
+--- p4/technik/PROBA_WINDOWS.md	2026-12-27 00:57:18.051916096 +0000
++++ p5r2/technik/PROBA_WINDOWS.md	2026-12-27 01:30:20.822935520 +0000
+@@ -1,7 +1,26 @@
+-# Procedura próby Windows — KOPARKA Technik 0.1.8-p4
++# Procedura próby Windows — KOPARKA Technik 0.1.8-p5 (wersja z zamknięciem P4-01..P4-05)
+ 
+ **STATUS: NIEWYKONANA.** Ten dokument nie zezwala na próbę. Warunki poniżej muszą być spełnione *wszystkie* i zapisane w dokumencie odbioru.
+ 
++## 0. Zakazy pierwszej próby (P4-05) — obowiązkowe
++- **ZAKAZ testowania propozycji** podczas pierwszej próby. W środowisku próby ustawić `KOP_PROBA_PIERWSZA=1`; kod (`testuj`) odrzuca wtedy wywołanie. Żadnego `testuj`, `zainstaluj` ani uruchomienia kodu propozycji. Dopuszczalne są wyłącznie zatwierdzone wbudowane umiejętności (np. `diagnoza_systemu`).
++- **ZAKAZ** `KOP_DEV=1` i `KOP_IZOLACJA_DEV=1` w środowisku próby (P4-04, P4-02).
++- **ZAKAZ** uruchamiania TECHNIKA na produkcyjnych danych; próba wyłącznie w izolowanym katalogu.
++
++## 0a. Jawne ścieżki (P4-04)
++- Wszystkie wywołania podają `--dane` i `--zatwierdzone` jawnie. `--zatwierdzone` wskazuje katalog z ACL administratora, **poza** katalogiem instalacji i poza `--dane`. Instalator odmawia domyślnej lokalizacji.
++
++## 0b. Podpis i rejestr zużyć (P4-01, P4-03)
++- Podpisujący uruchamiany jest **przed** rolą RUN: `py podpisujacy.py uruchom --klucz <plik> --zadania <run>\podpis\zadania --odpowiedzi <run>\podpis\odpowiedzi --cel github:<wlasciciel>/<repo>#<karta> --zuzycia <run>\podpis\zuzycia --rejestr <sig>\rejestr_zuzyc.txt`. `--cel` jest jawną listą operatora; poza nią podpis nie powstaje.
++- Rejestr zużyć (`rejestr_zuzyc.txt`) jest prowadzony wyłącznie przez podpisującego i tylko do dopisywania. Konto RUN nie ma do niego zapisu.
++- Zgoda zużywana jest po migawce, tuż przed pierwszą mutacją. Zmiana nieudana przed mutacją wymaga nowej zgody.
++
++## 0c. Wznowienie
++- `wznow` wymaga roli admin i prawdziwej klawiatury, po decyzji Tomka. Zatrzymanie (`stop`) wymaga roli admin, bez klawiatury (świadomy wybór: awaryjne zatrzymanie).
++
++## 0d. Izolacja testów (P4-02) — stan
++- Na Windows proces testowy startuje wstrzymany (`CREATE_SUSPENDED`), zostaje przydzielony do Job Object, a dopiero potem wznawiany wątek. To jest **własny projekt** (dokumentacja MS wymaga wstrzymanego startu tylko dla ograniczenia `JOB_OBJECT_SECURITY_ONLY_TOKEN`). Status: NIEZWERYFIKOWANE na Windows — izolacja testów propozycji jest **BLOCKED**; w próbie testy propozycji są i tak zakazane (0).
++
+ ## 1. Zakres i granice
+ - Jedna izolowana próba na ASUS-ie w nowym katalogu, pod kontami przygotowanymi przez administratora. Brak zmian kont, NTFS, rejestru i zabezpieczeń w czasie próby poza krokami wpisanymi w sekcji 4.
+ - Bez administratora w czasie próby. Bez runnera GitHub, bez GitHub Actions, bez usług płatnych, bez autostartu, bez instalacji produkcyjnej.
+@@ -21,7 +40,8 @@
+ | `C:\KOPARKA\program\` | ADMIN (F), RUN (RX) | RUN, ADMIN | kod programu, `uruchom.py`, `podpisujacy.py` |
+ | `C:\KOPARKA\zatwierdzone\` | ADMIN (F), RUN (R) | RUN, ADMIN | `zatwierdzenia.db`, `umiejetnosci\`, `archiwum\`, `STOP` |
+ | `C:\KOPARKA\run\` | RUN (M), ADMIN (R) | RUN, ADMIN | `stan.db`, `skrzynka\`, `zapotrzebowania\`, `propozycje\` (tylko odczyt dla RUN) |
+-| `C:\KOPARKA\run\podpis\zadania\` | RUN (M), KOP-SIG (M) | RUN, KOP-SIG | pliki `.req` i `.sig` |
++| `C:\KOPARKA\run\podpis\zadania\` | RUN (M), KOP-SIG (M) | RUN, KOP-SIG | pliki `.req` (zamówienia podpisu) |
++| `C:\KOPARKA\run\podpis\odpowiedzi\` | KOP-SIG (M), RUN (R) | RUN, KOP-SIG | pliki `.sig` — **RUN nie ma zapisu** (P4-01) |
+ | `C:\KOPARKA\podpis\` | KOP-SIG (F) | KOP-SIG | `podpis.key` (**tylko podpisujący**) |
+ | `C:\KOPARKA\test-tmp\` | KOP-TST (F) | KOP-TST | katalogi tymczasowe testów |
+ 
+@@ -32,6 +52,7 @@
+ icacls C:\KOPARKA\run                /inheritance:r /grant:r <SID_ADM>:(OI)(CI)R <SID_RUN>:(OI)(CI)M
+ icacls C:\KOPARKA\podpis             /inheritance:r /grant:r <SID_SIG>:(OI)(CI)F
+ icacls C:\KOPARKA\run\podpis\zadania /inheritance:r /grant:r <SID_RUN>:(OI)(CI)M <SID_SIG>:(OI)(CI)M
++icacls C:\KOPARKA\run\podpis\odpowiedzi /inheritance:r /grant:r <SID_SIG>:(OI)(CI)M <SID_RUN>:(OI)(CI)R
+ icacls C:\KOPARKA\test-tmp           /inheritance:r /grant:r <SID_TST>:(OI)(CI)F
+ ```
+ Przed krokiem zapisać bieżące ACL (`icacls <ścieżka> > dowody\acl_przed_<nazwa>.txt`), po kroku ponownie i porównać. Różnica = STOP.
+@@ -41,7 +62,7 @@
+ 2. Sprawdzić brak `__pycache__` i plików `*.pyc` w `program\` i `zatwierdzone\` (K1). Obecność = STOP.
+ 3. Zainicjować klucz podpisu **tylko** kontem KOP-SIG: `py podpisujacy.py init --klucz C:\KOPARKA\podpis\podpis.key`. Nie czytać ani nie kopiować zawartości klucza.
+ 4. Zainicjować zatwierdzenia kontem ADMIN: `py technik.py --rola admin --dane C:\KOPARKA\run --zatwierdzone C:\KOPARKA\zatwierdzone status`.
+-5. Uruchomić podpisującego kontem KOP-SIG: `py podpisujacy.py uruchom --klucz ... --zadania C:\KOPARKA\run\podpis\zadania`.
++5. Uruchomić podpisującego kontem KOP-SIG: `py podpisujacy.py uruchom --klucz ... --zadania C:\KOPARKA\run\podpis\zadania --odpowiedzi C:\KOPARKA\run\podpis\odpowiedzi`. Kolejność: najpierw podpisujący, potem RUN (RUN bez podpisującego nie publikuje).
+ 6. Uruchomić wykonanie kontem KOP-RUN: `py technik.py --rola run --dane C:\KOPARKA\run --zatwierdzone C:\KOPARKA\zatwierdzone raz`. Zapisać wynik.
+ 7. Testy wbudowane (bez powtarzania zaliczonych; nowe K1–K9 w zakresie): uruchomić na kopii, w katalogu KOP-TST, z zapisem kodu wyjścia.
+ 8. Zadanie testowe `diagnoza_systemu` przez skrzynkę wejściową (zleceniodawca z prawem zapisu do `run\skrzynka\wejscie`). Oczekiwane: jeden ACK, jeden RESULT, cztery pola czasów skumulowanych niemalejących, `powershell_s` < 10 s.
+@@ -59,7 +80,9 @@
+ - `powershell_s` < 10 s; czasy skumulowane niemalejące; cztery pola.
+ - Każdy inny wynik: WSTRZYMANE.
+ 
+-## 6. Ograniczenia bezpieczeństwa znane w tym wydaniu
++## 6. Ograniczenia bezpieczeństwa znane w tym wydaniu (p5)
++- **Zmienne deweloperskie:** `KOP_DEV=1` i `KOP_IZOLACJA_DEV=1` NIE mogą być ustawione w środowisku produkcyjnym. Bez `KOP_DEV` CLI wymaga jawnych `--dane` i `--zatwierdzone` (P4-03). Poza Windows testy propozycji są BLOCKED bez `KOP_IZOLACJA_DEV` (P4-02).
++- **Job Object:** atrybut `Popen._handle` jest prywatny (dokumentacja Python go nie opisuje). Bez uchwytu izolacja zgłasza BLOCKED. Dokumentacja MS: przydział po starcie procesu; okno przed przydziałem nie jest zamknięte — NIEZWERYFIKOWANE; izolacja testów na Windows = BLOCKED do potwierdzenia przez audytora.
+ - **Konto RUN może czytać klucz podpisu?** Nie: klucz jest w `C:\KOPARKA\podpis\`, ACL tylko KOP-SIG. Konto RUN może jednak zamówić podpis (plik `.req`), a podpisujący podpisuje tylko poprawne wiadomości GitHub (format `kanon([cel, wiadomość])`). Świadomie zaakceptowane.
+ - **Izolacja testów:** katalog tymczasowy, konto KOP-TST bez dostępu do danych, Job Object na Windows (1 proces, 256 MiB, zamknięcie przy zamknięciu uchwytu). **Job Object NIEZWERYFIKOWANY na Windows** — stałe i struktury do potwierdzenia przez audytora. Brak Job = wyjątek, test się nie uruchamia.
+ - **Brak izolacji sieciowej testów.** AppContainer bez zdolności sieciowych to następny etap, po sprawdzeniu wsparcia wersji Windows. Zapora nie jest zmieniana w tej próbie.
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/instaluj.py p5r2/technik/instaluj.py
+--- p4/technik/instaluj.py	2026-12-27 00:56:45.634562241 +0000
++++ p5r2/technik/instaluj.py	2026-12-27 01:26:54.364947929 +0000
+@@ -26,7 +26,8 @@
+ 
+ 
+ def technik(program, dane, *a):
+-    return subprocess.run([sys.executable, "-B", str(program / "technik.py"), "--dane", str(dane), *a], stdin=subprocess.DEVNULL,
++    # proba dziala w katalogu tymczasowym: zatwierdzenia obok danych tej proby
++    return subprocess.run([sys.executable, "-B", str(program / "technik.py"), "--dane", str(dane), "--zatwierdzone", str(dane / "zatwierdzone"), *a], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+ 
+ 
+@@ -62,14 +63,15 @@
+             stop("STOP nie zadzialal")
+ 
+ 
+-def skrypt(plik, polecenie, koniec="pause"):
++def skrypt(plik, polecenie, koniec="pause", zatwierdzone=None):
+     py = sys.executable
+     for zm in ("LOCALAPPDATA", "USERPROFILE"):  # bez polskich znakow z nazwy uzytkownika w pliku
+         k = os.environ.get(zm)
+         if k and py.lower().startswith(k.lower() + os.sep):
+             py = f"%{zm}%" + py[len(k):]
+             break
+-    tekst = f"@echo off\nchcp 65001 >nul\ntitle KOPARKA\n" + polecenie.replace("PYTHON", f'"{py}"').replace("TECHNIK ", f'"{py}" -B "%~dp0program\\technik.py" --dane "%~dp0dane" ') + f"\n{koniec}\n"
++    zat = zatwierdzone or "%~dp0zatwierdzone"  # P4-04: bezwzgledna sciezka podana przez administratora
++    tekst = f"@echo off\nchcp 65001 >nul\ntitle KOPARKA\n" + polecenie.replace("PYTHON", f'"{py}"').replace("TECHNIK ", f'"{py}" -B "%~dp0program\\technik.py" --dane "%~dp0dane" --zatwierdzone "{zat}" ') + f"\n{koniec}\n"
+     plik.write_text(tekst, encoding="utf-8", newline="\r\n")
+ 
+ 
+@@ -77,6 +79,7 @@
+     p = argparse.ArgumentParser()
+     p.add_argument("--cel", default=str(Path.home() / "KOPARKA-Technik"))
+     p.add_argument("--bez-startu", action="store_true")
++    p.add_argument("--zatwierdzone", default=None, help="katalog zatwierdzen z ACL administratora, POZA katalogiem instalacji (P4-04)")
+     a = p.parse_args()
+     if sys.version_info < (3, 10):
+         stop(f"potrzebny Python 3.10 lub nowszy, jest {sys.version.split()[0]}")
+@@ -84,7 +87,12 @@
+     if zle:
+         stop(f"paczka uszkodzona albo zmieniona: {zle[:5]}")
+     print(f"1/4 paczka zgodna: {n} plikow")
++    if not a.zatwierdzone:
++        stop("podaj --zatwierdzone: katalog z ACL administratora (P4-04, brak domyslnej lokalizacji)")
++    zat = Path(a.zatwierdzone).resolve()
+     cel = Path(a.cel).resolve(); program = cel / "program"
++    if zat == cel or cel in zat.parents or zat in cel.parents:
++        stop("zatwierdzenia nie moga lezec w katalogu instalacji ani go zawierac (P4-04)")
+     if cel.exists():
+         stop(f"folder juz istnieje, nic nie zmieniono: {cel}")
+     robocze = cel.with_name(cel.name + ".w_trakcie")
+@@ -97,10 +105,16 @@
+     proba(robocze / "program")
+     print("3/4 proba: jeden ACK, jeden RESULT z poprawna trescia, STOP dziala")
+     (robocze / "dane" / "skrzynka" / "wejscie").mkdir(parents=True)
+-    skrypt(robocze / "START.cmd", "echo Technik pracuje w trybie NISKI. Nie zamykaj tego okna. Koniec pracy: STOP.cmd\nTECHNIK petla --co 30")
+-    skrypt(robocze / "STOP.cmd", "TECHNIK stop")
+-    skrypt(robocze / "WZNOW.cmd", "TECHNIK wznow")
+-    skrypt(robocze / "STATUS.cmd", "TECHNIK status")
++    # zatwierdzenia tworzy rola admin, zanim cokolwiek uruchomi rola run (kolejnosc: admin init -> run)
++    init = subprocess.run([sys.executable, "-B", str(robocze / "program" / "technik.py"), "--dane", str(robocze / "dane"),
++                           "--zatwierdzone", str(zat), "--rola", "admin", "status"],
++                          capture_output=True, text=True, stdin=subprocess.DEVNULL)
++    if init.returncode:
++        stop(f"nie utworzono zatwierdzen: {init.stderr[-300:]}")
++    skrypt(robocze / "START.cmd", "echo Technik pracuje w trybie NISKI. Nie zamykaj tego okna. Koniec pracy: STOP.cmd\nTECHNIK petla --co 30", zatwierdzone=str(zat))
++    skrypt(robocze / "STOP.cmd", "TECHNIK --rola admin stop", zatwierdzone=str(zat))
++    skrypt(robocze / "WZNOW.cmd", "TECHNIK --rola admin wznow", zatwierdzone=str(zat))
++    skrypt(robocze / "STATUS.cmd", "TECHNIK status", zatwierdzone=str(zat))
+     skrypt(robocze / "ZADANIE_TESTOWE.cmd", 'PYTHON -B "%~dp0program\\zadanie_testowe.py" "%~dp0dane"')
+     (robocze / "instalacja.log").write_text(json.dumps({"czas": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "python": sys.version, "cel": str(cel), "pliki": n,
+         "manifest_sha256": hashlib.sha256((robocze / "program" / "MANIFEST_SHA256.txt").read_bytes()).hexdigest(), "proba": "PASS"}, ensure_ascii=False, indent=2), encoding="utf-8")
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/podpisujacy.py p5r2/technik/podpisujacy.py
+--- p4/technik/podpisujacy.py	2026-12-27 00:54:52.343910885 +0000
++++ p5r2/technik/podpisujacy.py	2026-12-27 01:26:38.314154400 +0000
+@@ -6,11 +6,12 @@
+ Uzycie (konsola administratora, raz):
+   py podpisujacy.py init --klucz <plik>
+ Uruchomienie (konto podpisujace):
+-  py podpisujacy.py uruchom --klucz <plik> --zadania <katalog> [--co 1] [--jednorazowo]
++  py podpisujacy.py uruchom --klucz <plik> --zadania <katalog> --odpowiedzi <katalog> [--co 1] [--jednorazowo]
+ 
+ Protokol (zob. KlientPodpisu w technik.py):
+   RUN zapisuje <skrot>.req; bajty = kanon([cel, wiadomosc]) w UTF-8; <skrot> = SHA-256 tych bajtow.
+-  Podpisujacy sprawdza nazwe, rozmiar i format, zapisuje <skrot>.sig (HMAC-SHA256, hex) i kasuje .req.
++  Podpisujacy sprawdza nazwe, rozmiar i format, zapisuje <skrot>.sig (HMAC-SHA256, hex) do katalogu ODPOWIEDZI
++  (zapis tylko dla konta podpisujacego; RUN ma tam odczyt) i kasuje .req.
+   Zadanie w zlym formacie jest kasowane bez podpisu.
+ 
+ Klucz nigdy nie jest drukowany ani kopiowany. Wynik: liczby podpisanych i odrzuconych.
+@@ -20,6 +21,8 @@
+ 
+ MAX_BAJTOW = 60000
+ ID_RE = re.compile(r"[0-9a-f]{64}")
++# P4-01: podpis tylko dla typow, ktore rdzen faktycznie wysyla (zob. technik.py: kolejkuj/_odmow/RAPORT)
++TYPY_DOZWOLONE = {"ACK", "RESULT", "PYTANIE", "BLOCKED", "PROPOZYCJA", "ODRZUCONE", "KONFLIKT"}
+ 
+ 
+ def utworz_klucz(plik):
+@@ -56,37 +59,85 @@
+     m = w[1]
+     if not (isinstance(m, dict) and all(isinstance(m.get(k), str) for k in ("typ", "task_id", "dotyczy"))):
+         return "wiadomosc"
++    if m["typ"] not in TYPY_DOZWOLONE:  # P4-01
++        return "typ niedozwolony"
+     return None
+ 
+ 
+-def obsluz(zadania, klucz):
+-    """Podpisuje poprawne zadania. Zwraca (podpisane, odrzucone)."""
+-    zadania = Path(zadania)
++def obsluz(zadania, odpowiedzi, klucz, dozwolone_cele=None):
++    """Podpisuje poprawne zadania. Zwraca (podpisane, odrzucone).
++    dozwolone_cele (P4-01): zbior celow z konfiguracji operatora; None = bez ograniczenia celu (tylko do testow)."""
++    zadania, odpowiedzi = Path(zadania), Path(odpowiedzi)
++    odpowiedzi.mkdir(parents=True, exist_ok=True)
+     podpisane = odrzucone = 0
+     for req in sorted(zadania.glob("*.req")):
+         ident = req.stem
+         try:
++            # R8: rozmiar sprawdzany przed odczytem (duzy plik nie trafia do pamieci)
++            if req.stat().st_size > MAX_BAJTOW:
++                odrzucone += 1
++                req.unlink(missing_ok=True)
++                continue
+             bajty = req.read_bytes()
+-        except OSError:
+-            continue  # zapisywany albo zablokowany: nastepny obieg
+-        if not ID_RE.fullmatch(ident) or hashlib.sha256(bajty).hexdigest() != ident or walidacja(bajty):
+-            odrzucone += 1
++            if not ID_RE.fullmatch(ident) or hashlib.sha256(bajty).hexdigest() != ident or walidacja(bajty):
++                odrzucone += 1
++                req.unlink(missing_ok=True)
++                continue
++            if dozwolone_cele is not None and json.loads(bajty)[0] not in dozwolone_cele:  # P4-01: cel spoza konfiguracji
++                odrzucone += 1
++                req.unlink(missing_ok=True)
++                continue
++            sig = hmac.new(klucz, bajty, hashlib.sha256).hexdigest()
++            tmp = odpowiedzi / f"{ident}.sig.tmp"
++            tmp.write_text(sig, encoding="ascii")
++            os.replace(tmp, odpowiedzi / f"{ident}.sig")
+             req.unlink(missing_ok=True)
++            podpisane += 1
++        except OSError:
++            # R8: blad systemu plikow dotyczy jednego zadania; petla nie pada
+             continue
+-        sig = hmac.new(klucz, bajty, hashlib.sha256).hexdigest()
+-        tmp = zadania / f"{ident}.sig.tmp"
+-        tmp.write_text(sig, encoding="ascii")
+-        os.replace(tmp, zadania / f"{ident}.sig")
+-        req.unlink(missing_ok=True)
+-        podpisane += 1
+     return podpisane, odrzucone
+ 
+ 
++def obsluz_zuzycia(zuzycia, rejestr):
++    """P4-03: rejestr zuzyc prowadzi WYLACZNIE podpisujacy. Pierwsze zuzycie <op>: zapis do rejestru (fsync), odpowiedz <op>.ok.
++    Ponowne zuzycie tego samego <op>: odpowiedz <op>.dup, rejestr bez zmian. Rejestr tylko do dopisywania; RUN go nie zapisuje.
++    Zwraca (nowe, duplikaty)."""
++    zuzycia, rejestr = Path(zuzycia), Path(rejestr)
++    odp = zuzycia / "odpowiedzi"
++    odp.mkdir(parents=True, exist_ok=True)
++    znane = set(rejestr.read_text(encoding="ascii").split()) if rejestr.exists() else set()
++    nowe = dup = 0
++    for req in sorted(zuzycia.glob("*.req")):
++        op = req.stem
++        try:
++            if not ID_RE.fullmatch(op) or req.stat().st_size > 200:
++                req.unlink(missing_ok=True); continue
++            if op in znane:
++                wynik, dup = "dup", dup + 1
++            else:
++                fd = os.open(rejestr, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
++                with os.fdopen(fd, "a", encoding="ascii") as f:
++                    f.write(op + "\n"); f.flush(); os.fsync(f.fileno())
++                znane.add(op); wynik, nowe = "ok", nowe + 1
++            tmp = odp / f"{op}.tmp"
++            tmp.write_text(wynik, encoding="ascii")
++            os.replace(tmp, odp / f"{op}.{wynik}")
++            req.unlink(missing_ok=True)
++        except OSError:
++            continue
++    return nowe, dup
++
++
+ def main():
+     p = argparse.ArgumentParser(description="KOPARKA podpisujacy 0.1.8-p4")
+     sub = p.add_subparsers(dest="cmd", required=True)
+     x = sub.add_parser("init"); x.add_argument("--klucz", required=True)
+     x = sub.add_parser("uruchom"); x.add_argument("--klucz", required=True); x.add_argument("--zadania", required=True)
++    x.add_argument("--odpowiedzi", required=True)
++    x.add_argument("--cel", action="append", required=True, help="dozwolony cel, np. github:owner/repo#karta (P4-01)")
++    x.add_argument("--zuzycia", default=None, help="katalog zuzyc (P4-03); z rejestrem --rejestr")
++    x.add_argument("--rejestr", default=None)
+     x.add_argument("--co", type=float, default=1.0); x.add_argument("--jednorazowo", action="store_true")
+     a = p.parse_args()
+     if a.cmd == "init":
+@@ -95,7 +146,9 @@
+         return
+     klucz = wczytaj_klucz(a.klucz)
+     while True:
+-        podp, odrz = obsluz(a.zadania, klucz)
++        podp, odrz = obsluz(a.zadania, a.odpowiedzi, klucz, dozwolone_cele=set(a.cel))
++        if a.zuzycia and a.rejestr:
++            obsluz_zuzycia(a.zuzycia, a.rejestr)
+         print(json.dumps({"podpisane": podp, "odrzucone": odrz}), flush=True)
+         if a.jednorazowo:
+             return
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/technik.py p5r2/technik/technik.py
+--- p4/technik/technik.py	2026-12-27 00:56:45.635057768 +0000
++++ p5r2/technik/technik.py	2026-12-27 01:32:07.911400467 +0000
+@@ -9,7 +9,7 @@
+ import argparse, ast, base64, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+ from pathlib import Path
+ 
+-WERSJA = "0.1.8-p4"
++WERSJA = "0.1.8-p5"
+ TU = Path(__file__).resolve().parent
+ TRYBY = ("NISKI", "KONTROLNY", "PELNY")
+ # stan zadania -> (typ wiadomosci, kolor, status slowny, domyslny nastepny krok)
+@@ -88,7 +88,8 @@
+ 
+ 
+ def _ogranicz_zadanie_windows(proces):
+-    """0.1.8-p4 (izolacja testow). Job Object: 1 proces, 256 MiB pamieci, zamkniecie przy zamknieciu uchwytu.
++    """0.1.8-p5 (izolacja testow). Job Object: 1 proces, 256 MiB pamieci, zamkniecie przy zamknieciu uchwytu.
++    Ograniczenie (dokumentacja MS): przydzial po starcie procesu; okno przed przydzialem NIEZAMKNIETE.
+     NIEZWERYFIKOWANE na Windows (stale i uklad struktur wg Windows SDK do potwierdzenia przez audytora).
+     Brak Job = wyjatek = proces zabity (fail closed)."""
+     import ctypes
+@@ -120,23 +121,69 @@
+     if not k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):  # 9 = JobObjectExtendedLimitInformation
+         k32.CloseHandle(job)
+         raise RuntimeError("Job Object: nie ustawiono limitow")
+-    if not k32.AssignProcessToJobObject(job, wintypes.HANDLE(int(proces._handle))):
++    # P5-02: Popen._handle jest atrybutem PRYWATNYM (brak w dokumentacji); bez niego nie przydzielamy -> fail closed
++    uchwyt = getattr(proces, "_handle", None)
++    if uchwyt is None:
++        k32.CloseHandle(job)
++        raise RuntimeError("BLOCKED: brak uchwytu procesu do Job Object (atrybut prywatny Popen._handle)")
++    if not k32.AssignProcessToJobObject(job, wintypes.HANDLE(int(uchwyt))):
+         k32.CloseHandle(job)
+         raise RuntimeError("Job Object: nie przydzielono procesu")
+     return job
+ 
+ 
++CREATE_SUSPENDED = 0x00000004  # CreateProcess: glowny watek wstrzymany do ResumeThread (MS Learn)
++
++
++def _wznow_watki_windows(pid):
++    """P4-02: wznawia watki procesu wstrzymanego (Toolhelp32 + OpenThread + ResumeThread; API udokumentowane w MS Learn).
++    Bez wznowionego watku proces nie rusza; brak watkow = wyjatek. NIEZWERYFIKOWANE na Windows."""
++    import ctypes
++    from ctypes import wintypes
++    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
++    class WPIS(ctypes.Structure):
++        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ThreadID", wintypes.DWORD),
++                    ("th32OwnerProcessID", wintypes.DWORD), ("tpBasePri", wintypes.LONG), ("tpDeltaPri", wintypes.LONG),
++                    ("dwFlags", wintypes.DWORD)]
++    k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
++    snap = k32.CreateToolhelp32Snapshot(0x4, 0)  # TH32CS_SNAPTHREAD
++    if not snap or snap == ctypes.c_void_p(-1).value:  # INVALID_HANDLE_VALUE
++        raise RuntimeError("Toolhelp32: brak migawki watkow")
++    try:
++        wpis, n = WPIS(), 0
++        wpis.dwSize = ctypes.sizeof(WPIS)
++        ok = k32.Thread32First(snap, ctypes.byref(wpis))
++        while ok:
++            if wpis.th32OwnerProcessID == pid:
++                h = k32.OpenThread(0x0002, False, wpis.th32ThreadID)  # THREAD_SUSPEND_RESUME
++                if not h or k32.ResumeThread(h) == 0xFFFFFFFF:
++                    if h:
++                        k32.CloseHandle(h)
++                    raise RuntimeError("ResumeThread: nie wznowiono watku")
++                k32.CloseHandle(h)
++                n += 1
++            ok = k32.Thread32Next(snap, ctypes.byref(wpis))
++    finally:
++        k32.CloseHandle(snap)
++    if n == 0:
++        raise RuntimeError("Toolhelp32: nie znaleziono watku procesu")
++    return n
++
++
+ def uruchom(polecenie, wejscie=None, limit=60, izolacja=False, **k):
+     """subprocess.run, ktory po przekroczeniu czasu konczy tez procesy potomne trzymajace potoki.
+     izolacja=True (0.1.8-p4): na Windows proces w Job Object; poza Windows bez Job (zwykle testy)."""
+     if sys.platform != "win32":
+         k["start_new_session"] = True
++    elif izolacja:
++        k["creationflags"] = k.get("creationflags", 0) | CREATE_SUSPENDED  # P4-02: proces stoi do przydzialu do Job
+     p = subprocess.Popen(polecenie, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True, encoding="utf-8", errors="replace", **k)
+     job = None
+     try:
+         if izolacja and sys.platform == "win32":
+-            job = _ogranicz_zadanie_windows(p)
++            job = _ogranicz_zadanie_windows(p)  # najpierw Job ...
++            _wznow_watki_windows(p.pid)          # ... dopiero potem proces rusza
+         wy, bl = p.communicate(wejscie or "", timeout=limit)
+     except BaseException:
+         if sys.platform == "win32":
+@@ -496,11 +543,56 @@
+         return hmac.new(self._k, cialo.encode("utf-8"), hashlib.sha256).hexdigest()
+ 
+ 
++class KlientZuzycia:
++    """P4-03, RUN: nie prowadzi rejestru. Zapisuje <op>.req i czeka na <op>.ok (zuzycie pierwsze) albo <op>.dup.
++    Bez odpowiedzi w limicie = wyjatek = zmiana nie rusza (fail closed)."""
++    def __init__(self, katalog, limit_s=20):
++        # ten sam uklad co obsluz_zuzycia(katalog, rejestr): zadania <op>.req w katalogu, odpowiedzi w katalog/odpowiedzi
++        self.zadania, self.odpowiedzi, self.limit_s = Path(katalog), Path(katalog) / "odpowiedzi", limit_s
++
++    def __call__(self, op):
++        if not re.fullmatch(r"[0-9a-f]{64}", op):
++            raise ValueError("zly identyfikator zuzycia")
++        self.zadania.mkdir(parents=True, exist_ok=True)
++        # P4-03: przestarzala odpowiedz (np. .ok z poprzedniego zuzycia) nie moze zostac uznana za nowa
++        for stara in (self.odpowiedzi / f"{op}.ok", self.odpowiedzi / f"{op}.dup"):
++            stara.unlink(missing_ok=True)
++        req = self.zadania / f"{op}.req"
++        tmp = req.with_name(req.name + ".part")
++        tmp.write_text(op, encoding="ascii")
++        os.replace(tmp, req)
++        koniec = time.time() + self.limit_s
++        while time.time() < koniec:
++            if (self.odpowiedzi / f"{op}.ok").exists():
++                return True
++            if (self.odpowiedzi / f"{op}.dup").exists():
++                return False
++            time.sleep(0.2)
++        raise RuntimeError("rejestr zuzyc nie odpowiedzial w limicie czasu")
++
++
++class LokalnyRejestrZuzyc:
++    """Tylko administracja i testy biblioteczne (jak PodpisLokalny). Zapis tylko do dopisywania."""
++    def __init__(self, plik):
++        self.plik = Path(plik)
++
++    def __call__(self, op):
++        znane = set(self.plik.read_text(encoding="ascii").split()) if self.plik.exists() else set()
++        if op in znane:
++            return False
++        self.plik.parent.mkdir(parents=True, exist_ok=True)
++        with open(self.plik, "a", encoding="ascii") as f:
++            f.write(op + "\n"); f.flush(); os.fsync(f.fileno())
++        return True
++
++
+ class KlientPodpisu:
+-    """RUN: nie zna klucza. Zapisuje zadanie <skrot>.req w katalogu zadania i czeka na <skrot>.sig od podpisujacy.py.
++    """RUN: nie zna klucza. Zapisuje <skrot>.req w katalogu zadania (RUN: zapis) i czeka na <skrot>.sig
++    w katalogu odpowiedzi (RUN: tylko odczyt; zapis wylacznie podpisujacy). Dzieki temu RUN nie sfalszuje podpisu.
+     Brak odpowiedzi w limicie = wyjatek = wiadomosc zostaje w kolejce (fail closed)."""
+     def __init__(self, katalog, limit_s=20):
+-        self.zadania, self.limit_s = Path(katalog) / "zadania", limit_s
++        self.zadania, self.odpowiedzi = Path(katalog) / "zadania", Path(katalog) / "odpowiedzi"
++        self.limit_s = limit_s
+ 
+     def __call__(self, cialo):
+         bajty = cialo.encode("utf-8")
+@@ -508,7 +600,7 @@
+             raise ValueError("wiadomosc za duza do podpisania")
+         self.zadania.mkdir(parents=True, exist_ok=True)
+         ident = hashlib.sha256(bajty).hexdigest()
+-        req, sig = self.zadania / f"{ident}.req", self.zadania / f"{ident}.sig"
++        req, sig = self.zadania / f"{ident}.req", self.odpowiedzi / f"{ident}.sig"
+         if not req.exists():
+             tmp = req.with_name(req.name + ".part")
+             tmp.write_bytes(bajty)
+@@ -519,8 +611,7 @@
+                 wynik = sig.read_text(encoding="ascii").strip()
+                 if not re.fullmatch(r"[0-9a-f]{64}", wynik):
+                     raise RuntimeError("podpisujacy zwrocil odpowiedz w zlym formacie")
+-                req.unlink(missing_ok=True)
+-                sig.unlink(missing_ok=True)
++                req.unlink(missing_ok=True)  # odpowiedzi nie kasuje: RUN nie ma prawa zapisu do tego katalogu
+                 return wynik
+             time.sleep(0.2)
+         raise RuntimeError("podpisujacy nie odpowiedzial w limicie czasu")
+@@ -528,7 +619,7 @@
+ 
+ # ---------- rdzen ----------
+ class Technik:
+-    def __init__(self, dane, skrzynka, limit_s=60, rola="admin", zatwierdzone=None, podpisz=None):
++    def __init__(self, dane, skrzynka, limit_s=60, rola="admin", zatwierdzone=None, podpisz=None, zuzycie=None):
+         """0.1.8-p4 (F1): rola 'run' wykonuje zatwierdzone umiejetnosci i nie zapisuje zatwierdzen;
+         rola 'admin' zatwierdza (konsola). Stan zadan w stan.db, zatwierdzenia w zatwierdzenia.db."""
+         if rola not in ("run", "admin"):
+@@ -536,10 +627,19 @@
+         self.rola = rola
+         self.dane = Path(dane)
+         self.dane.mkdir(parents=True, exist_ok=True)
+-        for f in ("propozycje", "archiwum", "zapotrzebowania"):
++        for f in ("propozycje", "archiwum", "zapotrzebowania", "zuzycia"):
+             (self.dane / f).mkdir(exist_ok=True)
++        if zatwierdzone is None and os.environ.get("KOP_DEV") != "1":
++            # P4-04: brak domyslnej lokalizacji obok danych tego samego konta
++            raise ValueError("BLOCKED: podaj zatwierdzone (katalog z ACL administratora); KOP_DEV=1 tylko dla deweloperow")
+         self.zatwierdzone = Path(zatwierdzone) if zatwierdzone else self.dane / "zatwierdzone"
+         self.skrzynka, self.limit_s = skrzynka, limit_s
++        if zuzycie is not None:
++            self.zuzycie = zuzycie
++        elif rola == "admin":
++            self.zuzycie = LokalnyRejestrZuzyc(self.dane / "zuzycia" / "rejestr.txt")  # tylko administracja i testy
++        else:
++            self.zuzycie = None  # RUN bez klienta rejestru: zmiany sa zablokowane (fail closed)
+         if podpisz is not None:
+             skrzynka.podpisz = podpisz
+         elif rola == "admin":
+@@ -733,6 +833,9 @@
+         """Jedna faza w osobnym procesie. Kod idzie jako bajty (nie sciezka); izolacja: katalog tymczasowy,
+         Job Object na Windows (wymagany; brak = wyjatek)."""
+         self.bramka()
++        if izolacja and sys.platform != "win32" and os.environ.get("KOP_IZOLACJA_DEV") != "1":
++            # P4-02: bez Job Object izolacja nie istnieje; nie uruchamiamy propozycji po cichu
++            raise RuntimeError("BLOCKED: izolacja testow wymaga Windows (Job Object); poza Windows tylko z KOP_IZOLACJA_DEV=1")
+         kod = pliki.get("kod.py")
+         if kod is None:
+             raise RuntimeError(f"{faza}: brak kod.py")
+@@ -928,6 +1031,19 @@
+         except (ValueError, OSError, KeyError):
+             return False
+ 
++    def _zuzyj(self, mid, skrot, args):
++        """P4-03: zuzycie zgody rejestruje podpisujacy (nie RUN). None = wolno; dict = blokada."""
++        op = sha(kanon([mid, skrot, args]))
++        try:
++            if self.zuzycie is None:
++                raise RuntimeError("brak rejestru zuzyc")
++            ok_zuzycie = self.zuzycie(op)
++        except (RuntimeError, OSError, ValueError) as e:
++            return {"kod": "ZUZYCIE_NIEDOSTEPNE", "opis": str(e)[:300]}
++        if not ok_zuzycie:
++            return {"kod": "ZGODA_ZUZYTA", "opis": "ta zgoda zostala juz zuzyta (rejestr podpisujacego)"}
++        return None
++
+     def _wykonaj(self, mid, pliki, opis, args, skrot):
+         """None = stan zapisany; dict = blokada do obsluzenia."""
+         if opis["ryzyko"] == "odczyt":
+@@ -945,6 +1061,9 @@
+         if "blokada" in stan:
+             return stan["blokada"]
+         self.bramka()
++        zuzycie_blokada = self._zuzyj(mid, skrot, args)  # P4-03: przed mutacja, po STOP-bramce
++        if zuzycie_blokada:
++            return zuzycie_blokada
+         # zapis PRZED zmiana: po awarii wiadomo, co cofnac
+         with self.tx():
+             self.db.execute("UPDATE zadania SET stan='W_TOKU', migawka=? WHERE message_id=?", (kanon(stan), mid))
+@@ -976,7 +1095,11 @@
+         """Po restarcie: przerwana zmiana nie jest powtarzana. Sprawdz albo cofnij."""
+         for mid, tresc, mig in self.db.execute("SELECT message_id,tresc,migawka FROM zadania WHERE stan='W_TOKU'").fetchall():
+             z = json.loads(tresc)
+-            args, stan = z.get("argumenty", {}), json.loads(mig)
++            args = z.get("argumenty", {})
++            if not mig:  # R14: brak migawki = nie wiadomo, co cofnac; zglos zamiast wyjatku w kazdym obiegu
++                self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE", "opis": "brak migawki przerwanej zmiany", "propozycja": "przywroc recznie"})
++                continue
++            stan = json.loads(mig)
+             try:
+                 pliki, _, _ = self.wczytaj(z["umiejetnosc"])
+                 ok = self.faza(pliki, "sprawdz", args=args).get("ok") is True
+@@ -1016,6 +1139,8 @@
+     def testuj(self, nazwa, po_przegladzie=False, pliki=None):
+         """pliki: dokladnie ta zawartosc, ktora widzial czlowiek. Pozniejsza zmiana folderu nie ma wplywu na test."""
+         self._wymagaj_admina()
++        if os.environ.get("KOP_PROBA_PIERWSZA") == "1":  # P4-05
++            raise PermissionError("BLOCKED: testowanie propozycji zabronione podczas pierwszej proby (KOP_PROBA_PIERWSZA=1)")
+         self.bramka()
+         if po_przegladzie and pliki is None:
+             raise ValueError("test po przegladzie wymaga przejrzanej zawartosci")
+@@ -1109,20 +1234,24 @@
+         if not cel.exists():
+             tmp = katalog / f"{nazwa}@{w[0][:16]}.tmp"  # F10: kopia pod robocza nazwa, potem atomowe przeniesienie
+             shutil.rmtree(tmp, ignore_errors=True)
+-            shutil.copytree(f, tmp)
+-            if sha_folderu(tmp) != w[0]:
++            try:  # P4-04: kazdy wyjatek (takze OSError, ValueError) sprzata katalog roboczy
++                shutil.copytree(f, tmp)
++                if sha_folderu(tmp) != w[0]:
++                    raise PermissionError("kopia niezgodna")
++                os.replace(tmp, cel)
++            except BaseException:
+                 shutil.rmtree(tmp, ignore_errors=True)
+-                raise PermissionError("kopia niezgodna")
+-            os.replace(tmp, cel)
++                raise
+         if sha_folderu(cel) != w[0]:
+             raise PermissionError("kopia niezgodna")
+         with self.txz():
+             stara = self.zat.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
+-            if stara and stara[0] != w[0]:
+-                zapisz_atomowo(self.zatwierdzone / "archiwum" / f"{nazwa}.json", json.dumps(stara))
+             self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, w[0], cel.name, time.time()))
+             self.zat.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
+             self.zat.execute("UPDATE propozycje SET stan='ZAINSTALOWANA' WHERE nazwa=?", (nazwa,))
++        # R13: archiwum po zatwierdzeniu; przerwanie miedzy nimi nie gubi wersji (zapis atomowy)
++        if stara and stara[0] != w[0]:
++            zapisz_atomowo(self.zatwierdzone / "archiwum" / f"{nazwa}.json", json.dumps(stara))
+         self.log("INSTALACJA", nazwa=nazwa, skrot=w[0])
+ 
+     def wycofaj(self, nazwa):
+@@ -1131,10 +1260,11 @@
+         with self.txz():
+             if p.exists():
+                 self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, *json.loads(p.read_text()), time.time()))
+-                p.unlink()
+             else:
+                 self.zat.execute("DELETE FROM umiejetnosci WHERE nazwa=?", (nazwa,))
+                 self.zat.execute("INSERT OR IGNORE INTO wycofane VALUES(?)", (nazwa,))
++        if p.exists():  # R13: usuniecie archiwum dopiero po zatwierdzeniu
++            p.unlink()
+         self.log("WYCOFANIE", nazwa=nazwa)
+ 
+     def przywroc(self, nazwa):
+@@ -1171,10 +1301,10 @@
+ 
+ def main():
+     p = argparse.ArgumentParser(description=f"KOPARKA Technik {WERSJA}")
+-    p.add_argument("--dane", default=str(TU / "dane"))
++    p.add_argument("--dane", default=None, help="katalog danych RUN/ADMIN (wymagany poza KOP_DEV=1)")
+     p.add_argument("--rola", choices=("run", "admin"), default="run",
+                    help="run: wykonuje zatwierdzone umiejetnosci (domyslnie); admin: zatwierdza (konsola)")
+-    p.add_argument("--zatwierdzone", default=None, help="katalog zatwierdzen (domyslnie <dane>\\zatwierdzone)")
++    p.add_argument("--zatwierdzone", default=None, help="katalog zatwierdzen z ACL administratora (wymagany poza KOP_DEV=1)")
+     p.add_argument("--github", metavar="REPO#KARTA", help="skrzynka GitHub zamiast folderu (domyslnie tylko odczyt)")
+     p.add_argument("--zleceniodawca", action="append", default=[], help="konto GitHub, od ktorego wolno przyjac zadanie (domyslnie tylko wlasne)")
+     p.add_argument("--publikuj", action="store_true", help="pozwol pisac ACK i wyniki na karcie GitHub")
+@@ -1190,6 +1320,10 @@
+     x = s.add_parser("wycofaj"); x.add_argument("nazwa")
+     x = s.add_parser("przywroc"); x.add_argument("nazwa")
+     a = p.parse_args()
++    if a.dane is None or a.zatwierdzone is None:
++        if os.environ.get("KOP_DEV") != "1":
++            sys.exit("BLOCKED: podaj --dane i --zatwierdzone (katalogi z ACL); KOP_DEV=1 tylko dla deweloperow")
++        a.dane = a.dane or str(TU / "dane")
+     for strumien in (sys.stdout, sys.stderr):
+         with contextlib.suppress(AttributeError):
+             strumien.reconfigure(errors="backslashreplace")  # stara strona kodowa konsoli nie przerywa pracy
+@@ -1199,8 +1333,9 @@
+     else:
+         skrz = SkrzynkaFolder(Path(a.dane) / "skrzynka")
+     podpisz = KlientPodpisu(Path(a.dane) / "podpis") if (a.rola == "run" and a.github) else None
++    zuzycie = KlientZuzycia(Path(a.dane) / "podpis" / "zuzycia") if a.rola == "run" else None  # P4-03: rola run prosi o zuzycie
+     try:
+-        t = Technik(a.dane, skrz, rola=a.rola, zatwierdzone=a.zatwierdzone, podpisz=podpisz)
++        t = Technik(a.dane, skrz, rola=a.rola, zatwierdzone=a.zatwierdzone, podpisz=podpisz, zuzycie=zuzycie)
+     except RuntimeError as e:  # np. brak zatwierdzen dla roli run
+         sys.exit(f"BLOCKED: {e}")
+     try:
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/testy/test_bezpieczenstwo_p4.py p5r2/technik/testy/test_bezpieczenstwo_p4.py
+--- p4/technik/testy/test_bezpieczenstwo_p4.py	2026-12-27 00:56:27.557965972 +0000
++++ p5r2/technik/testy/test_bezpieczenstwo_p4.py	2026-12-27 01:32:47.264781233 +0000
+@@ -4,9 +4,12 @@
+ Wykonuje niezalezny audytor. Testy K4 wymagaja konta KOP-TST i sa pomijane poza nim (zob. PROJEKT_POPRAWEK.md 7).
+ """
+ import hashlib, hmac, json, os, sqlite3, sys, tempfile, unittest
++from unittest import mock
+ from pathlib import Path
+ 
+ sys.dont_write_bytecode = True  # bez __pycache__ w katalogach umiejetnosci (K1)
++os.environ.setdefault("KOP_DEV", "1")  # testy: jawne sciezki z pominieciem wymogu produkcyjnego
++os.environ.setdefault("KOP_IZOLACJA_DEV", "1")  # testy poza Windows: izolacja deweloperska (bez Job)
+ KOD = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(KOD))
+ import technik as T  # noqa: E402
+@@ -30,7 +33,7 @@
+         t = T.Technik(self.dane, self.skrz)  # domyslnie rola admin (biblioteka i testy)
+         return t
+ 
+-    def run(self):
++    def rola_run(self):
+         return T.Technik(self.dane, self.skrz, rola="run")
+ 
+ 
+@@ -77,13 +80,13 @@
+         self.admin().zamknij()
+ 
+     def test_zapis_do_zatwierdzen_odrzucony_w_roli_run(self):
+-        t = self.run()
++        t = self.rola_run()
+         with self.assertRaises(sqlite3.OperationalError):
+             t.zat.execute("INSERT INTO zgody VALUES('x', 0)")
+         t.zamknij()
+ 
+     def test_polecenia_admina_odrzucone_w_roli_run(self):
+-        t = self.run()
++        t = self.rola_run()
+         with self.assertRaises(PermissionError):
+             t.zgoda("m1", "0000000000000000")
+         with self.assertRaises(PermissionError):
+@@ -140,14 +143,14 @@
+ class K7_StopWZatwierdzeniach(Baza):
+     def test_stop_admina_zatrzymuje_role_run(self):
+         a = self.admin(); a.stop(); a.zamknij()
+-        r = self.run()
++        r = self.rola_run()
+         with self.assertRaises(T.Zatrzymano):
+             r.bramka()
+         r.zamknij()
+ 
+     def test_run_nie_zdejmuje_stopu(self):
+         a = self.admin(); a.stop(); a.zamknij()
+-        r = self.run()
++        r = self.rola_run()
+         with self.assertRaises(PermissionError):
+             r.wznow_po_stop()
+         r.zamknij()
+@@ -156,7 +159,7 @@
+ class K8_BrakKluczaWRunie(Baza):
+     def test_run_nie_tworzy_klucza(self):
+         self.admin().zamknij()
+-        r = self.run()
++        r = self.rola_run()
+         self.assertIsNone(r.skrzynka.podpisz)
+         self.assertFalse((self.dane / "podpis" / "podpis.key").exists())
+         r.zamknij()
+@@ -166,7 +169,7 @@
+     """Kontrola rewizji: wersja i zestaw plikow zatwierdzonych. Pelny zestaw uruchamia audytor po zmianie."""
+ 
+     def test_wersja_i_dozwolone_pliki(self):
+-        self.assertEqual(T.WERSJA, "0.1.8-p4")
++        self.assertEqual(T.WERSJA, "0.1.8-p5")
+         self.assertEqual(T.DOZWOLONE_PLIKI, {"umiejetnosc.json", "kod.py"})
+ 
+ 
+@@ -190,6 +193,7 @@
+         P.utworz_klucz(self.klucz)
+         self.zadania = self.r / "run" / "podpis" / "zadania"
+         self.zadania.mkdir(parents=True)
++        self.odp = self.r / "run" / "podpis" / "odpowiedzi"
+ 
+     def tearDown(self):
+         self._t.cleanup()
+@@ -204,18 +208,18 @@
+         msg = {"typ": "ACK", "task_id": "T", "dotyczy": "m1"}
+         tekst = T.kanon(["github:a/b#1", msg])
+         ident = self._req(tekst)
+-        P.obsluz(self.zadania, P.wczytaj_klucz(self.klucz))
+-        sig = (self.zadania / f"{ident}.sig").read_text(encoding="ascii").strip()
++        P.obsluz(self.zadania, self.odp, P.wczytaj_klucz(self.klucz))
++        sig = (self.odp / f"{ident}.sig").read_text(encoding="ascii").strip()
+         self.assertEqual(sig, T.PodpisLokalny(self.klucz)(tekst))
+ 
+     def test_zla_nazwa_odrzucona(self):
+         (self.zadania / "nie-sha.req").write_bytes(T.kanon(["github:a/b#1", {"typ": "A", "task_id": "T", "dotyczy": "m"}]).encode())
+-        self.assertEqual(P.obsluz(self.zadania, P.wczytaj_klucz(self.klucz)), (0, 1))
+-        self.assertFalse(list(self.zadania.glob("*.sig")))
++        self.assertEqual(P.obsluz(self.zadania, self.odp, P.wczytaj_klucz(self.klucz)), (0, 1))
++        self.assertFalse(list(self.odp.glob("*.sig")) if self.odp.exists() else [])
+ 
+     def test_zly_format_odrzucony(self):
+         self._req(json.dumps({"nie": "lista"}))
+-        self.assertEqual(P.obsluz(self.zadania, P.wczytaj_klucz(self.klucz)), (0, 1))
++        self.assertEqual(P.obsluz(self.zadania, self.odp, P.wczytaj_klucz(self.klucz)), (0, 1))
+ 
+     def test_nie_nadpisuje_klucza(self):
+         with self.assertRaises(SystemExit):
+@@ -226,6 +230,126 @@
+         with self.assertRaises(RuntimeError):
+             k(T.kanon(["github:a/b#1", {"typ": "A", "task_id": "T", "dotyczy": "m"}]))
+ 
++    def test_sfalszowany_sig_w_katalogu_zadan_ignorowany(self):
++        """P4-01: RUN pisze do zadan, ale nie do odpowiedzi. Podpis podrobiony w zadaniach nie jest przyjmowany."""
++        tekst = T.kanon(["github:a/b#1", {"typ": "A", "task_id": "T", "dotyczy": "m"}])
++        ident = hashlib.sha256(tekst.encode("utf-8")).hexdigest()
++        (self.zadania / f"{ident}.sig").write_text("0" * 64, encoding="ascii")
++        k = T.KlientPodpisu(self.r / "run" / "podpis", limit_s=0.5)
++        with self.assertRaises(RuntimeError):
++            k(tekst)
++
++
++class IzolacjaBramka(unittest.TestCase):
++    """P4-02: izolacja testow poza Windows wymaga jawnej flagi deweloperskiej."""
++
++    @unittest.skipIf(sys.platform == "win32", "na Windows izolacja to Job Object")
++    def test_bez_flagi_testy_zablokowane(self):
++        t = T.Technik.__new__(T.Technik)
++        t.limit_s, t.zatwierdzone = 30, Path(tempfile.mkdtemp())
++        t.bramka = lambda: None
++        pliki = {"kod.py": b"def wykonaj(args):\n    return {}\n", "umiejetnosc.json": b"{}"}
++        with mock.patch.dict(os.environ):
++            os.environ.pop("KOP_IZOLACJA_DEV", None)
++            with self.assertRaises(RuntimeError) as e:
++                T.Technik.faza(t, pliki, "wykonaj", izolacja=True, args={})
++        self.assertIn("BLOCKED", str(e.exception))
++
++
++class P5_Autoryzacja_Zuzycia_Zatwierdzenia(unittest.TestCase):
++    """Kontrole dodane w p5 (P4-01..P4-05). Uruchamiane na syntetycznych danych."""
++
++    def setUp(self):
++        self._t = tempfile.TemporaryDirectory()
++        self.r = Path(self._t.name).resolve()
++
++    def tearDown(self):
++        self._t.cleanup()
++
++    def _req(self, katalog, tekst):
++        b = tekst.encode("utf-8")
++        ident = hashlib.sha256(b).hexdigest()
++        katalog.mkdir(parents=True, exist_ok=True)
++        (katalog / f"{ident}.req").write_bytes(b)
++        return ident
++
++    MSG = {"typ": "ACK", "task_id": "T", "dotyczy": "m"}
++
++    def test_typ_niedozwolony_odrzucony(self):  # P4-01
++        self.assertEqual(P.walidacja(T.kanon(["github:a/b#1", {"typ": "FALSZYWY", "task_id": "T", "dotyczy": "m"}]).encode()), "typ niedozwolony")
++
++    def test_cel_spoza_konfiguracji_odrzucony(self):  # P4-01
++        zad, odp = self.r / "z", self.r / "o"
++        self._req(zad, T.kanon(["github:a/b#1", self.MSG]))
++        key = self.r / "k.key"; P.utworz_klucz(key)
++        self.assertEqual(P.obsluz(zad, odp, P.wczytaj_klucz(key), dozwolone_cele={"github:a/b#2"}), (0, 1))
++        self.assertFalse(list(odp.glob("*.sig")) if odp.exists() else [])
++
++    def test_rejestr_zuzyc_dedupe_i_po_restarcie(self):  # P4-03
++        zuz, rej = self.r / "zuz", self.r / "rejestr.txt"
++        op = "a" * 64
++        (zuz).mkdir(); (zuz / f"{op}.req").write_text(op, encoding="ascii")
++        self.assertEqual(P.obsluz_zuzycia(zuz, rej), (1, 0))
++        self.assertTrue((zuz / "odpowiedzi" / f"{op}.ok").exists())
++        (zuz / f"{op}.req").write_text(op, encoding="ascii")
++        self.assertEqual(P.obsluz_zuzycia(zuz, rej), (0, 1))          # drugie zuzycie odrzucone
++        self.assertTrue((zuz / "odpowiedzi" / f"{op}.dup").exists())
++        (zuz / f"{op}.req").write_text(op, encoding="ascii")          # po restarcie podpisujacego nadal dup
++        self.assertEqual(P.obsluz_zuzycia(zuz, rej), (0, 1))
++
++    def test_klient_zuzycia_bez_odpowiedzi_wyjatek(self):  # P4-03 fail closed
++        with self.assertRaises(RuntimeError):
++            T.KlientZuzycia(self.r / "brak", limit_s=0.5)("b" * 64)
++
++    def test_lokalny_rejestr_zwraca_jednorazowo(self):  # P4-03 (admin/testy)
++        lr = T.LokalnyRejestrZuzyc(self.r / "rej.txt")
++        self.assertTrue(lr("c" * 64)); self.assertFalse(lr("c" * 64))
++
++    def test_brak_zatwierdzonych_bez_dev_zablokowany(self):  # P4-04
++        with mock.patch.dict(os.environ):
++            os.environ.pop("KOP_DEV", None)
++            with self.assertRaises(ValueError):
++                T.Technik(self.r / "dane", T.SkrzynkaFolder(self.r / "s", cisza_s=0), zatwierdzone=None)
++
++    def test_testy_zablokowane_w_pierwszej_probie(self):  # P4-05
++        t = T.Technik(self.r / "dane", T.SkrzynkaFolder(self.r / "s", cisza_s=0), zatwierdzone=self.r / "zat")
++        with mock.patch.dict(os.environ, {"KOP_PROBA_PIERWSZA": "1"}):
++            with self.assertRaises(PermissionError):
++                t.testuj("x", pliki={"kod.py": b"x", "umiejetnosc.json": b"{}"})
++        t.zamknij()
++
++    def test_zuzycie_blokuje_zmiane(self):  # P4-03 w rdzeniu
++        t = T.Technik(self.r / "dane", T.SkrzynkaFolder(self.r / "s", cisza_s=0), zatwierdzone=self.r / "zat")
++        t.zuzycie = lambda op: False
++        self.assertEqual(t._zuzyj("m", "x", {})["kod"], "ZGODA_ZUZYTA")
++        t.zuzycie = None
++        self.assertEqual(t._zuzyj("m", "x", {})["kod"], "ZUZYCIE_NIEDOSTEPNE")
++        t.zuzycie = lambda op: True
++        self.assertIsNone(t._zuzyj("m", "x", {}))
++        t.zamknij()
++
++    def test_klient_i_podpisujacy_zgodne_ukladem(self):  # P4-03: klient <-> podpisujacy (wczesniej rozjazd katalogow)
++        import threading
++        katalog = self.r / "zuz"
++        op = "d" * 64
++        t = threading.Timer(0.3, lambda: P.obsluz_zuzycia(katalog, self.r / "rejestr.txt"))
++        t.start()
++        self.assertTrue(T.KlientZuzycia(katalog, limit_s=5)(op))
++        t.join()
++        katalog2 = self.r / "zuz2"; katalog2.mkdir()
++        for _ in range(2):  # dwa zuzycia tego samego op: pierwsze ok, drugie dup
++            (katalog2 / ("e" * 64 + ".req")).write_text("e" * 64, encoding="ascii")
++            P.obsluz_zuzycia(katalog2, self.r / "rejestr2.txt")
++        # podpisujacy dziala w petli: kolejny obieg obsluguje nowe zadanie klienta
++        t2 = threading.Timer(0.3, lambda: P.obsluz_zuzycia(katalog2, self.r / "rejestr2.txt"))
++        t2.start()
++        self.assertFalse(T.KlientZuzycia(katalog2, limit_s=5)("e" * 64))  # zuzycie powtorne: dup, nie stary .ok
++        t2.join()
++
++    @unittest.skipUnless(sys.platform == "win32", "Windows: wznowienie watkow (BLOCKED poza Windows)")
++    def test_wznowienie_watkow_istnieje(self):  # P4-02, tylko szkielet na Windows
++        self.assertTrue(callable(T._wznow_watki_windows))
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/testy/test_regresja_017.py p5r2/technik/testy/test_regresja_017.py
+--- p4/technik/testy/test_regresja_017.py	2026-12-27 00:55:59.903143011 +0000
++++ p5r2/technik/testy/test_regresja_017.py	2026-12-27 01:26:07.371947987 +0000
+@@ -1,6 +1,7 @@
+ """0.1.7: blad PowerShell = BLOCKED (nigdy RESULT); instalator i zadanie testowe oceniaja tresc wyniku, nie sam typ."""
+-import sys as _sys
+-_sys.dont_write_bytecode = True  # 0.1.8-p4: bez __pycache__ w umiejetnosciach
++import os as _os, sys as _sys
++_sys.dont_write_bytecode = True
++_os.environ.setdefault("KOP_DEV", "1")  # 0.1.8-p4: bez __pycache__ w umiejetnosciach
+ import importlib.util, json, os, re, shutil, subprocess, sys, tempfile, unittest
+ from pathlib import Path
+ from unittest import mock
+@@ -126,8 +127,10 @@
+ 
+     def odpowiedzi(self):
+         d = self.r / "dane"; (d / "skrzynka" / "wejscie").mkdir(parents=True)
++        subprocess.run([sys.executable, "-B", str(self.prog / "technik.py"), "--dane", str(d), "--zatwierdzone", str(d / "zatwierdzone"), "--rola", "admin", "status"],
++                       capture_output=True, text=True, stdin=subprocess.DEVNULL)  # 0.1.8-p4: zatwierdzenia przed rola run
+         (d / "skrzynka" / "wejscie" / "1.json").write_text(json.dumps({"task_id": "R", "message_id": "r1", "od": "TEST", "umiejetnosc": "diagnoza_systemu", "argumenty": {}}))
+-        p = subprocess.run([sys.executable, "-I", "-B", str(self.prog / "technik.py"), "--dane", str(d), "raz"],
++        p = subprocess.run([sys.executable, "-I", "-B", str(self.prog / "technik.py"), "--dane", str(d), "--zatwierdzone", str(d / "zatwierdzone"), "raz"],
+                            capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
+         return {(w := json.loads(f.read_text(encoding="utf-8")))["typ"]: w for f in (d / "skrzynka" / "wyjscie").glob("*.json")}
+ 
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/testy/test_regresja_p3.py p5r2/technik/testy/test_regresja_p3.py
+--- p4/technik/testy/test_regresja_p3.py	2026-12-27 00:55:59.902999712 +0000
++++ p5r2/technik/testy/test_regresja_p3.py	2026-12-27 01:26:07.372296662 +0000
+@@ -1,8 +1,9 @@
+ """0.1.8-p3: cykl zycia polaczen SQLite. Po main() i po zamknij() nie zostaja otwarte polaczenia (Windows blokuje stan.db)."""
+-import contextlib, gc, io, sqlite3, sys, tempfile, unittest, warnings
++import contextlib, gc, io, os, sqlite3, sys, tempfile, unittest, warnings
+ from pathlib import Path
+ from unittest import mock
+ 
++os.environ.setdefault("KOP_DEV", "1")  # wywolania T.main() bez jawnych zatwierdzen (test)
+ KOD = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(KOD))
+ import technik as T  # noqa: E402
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p4/technik/testy/test_technik.py p5r2/technik/testy/test_technik.py
+--- p4/technik/testy/test_technik.py	2026-12-27 00:55:59.902860864 +0000
++++ p5r2/technik/testy/test_technik.py	2026-12-27 01:26:07.372162720 +0000
+@@ -1,5 +1,7 @@
+ import faulthandler, hashlib, hmac, json, os, subprocess, sys, tempfile, unittest
+ sys.dont_write_bytecode = True  # 0.1.8-p4: bez __pycache__ w katalogach umiejetnosci
++os.environ.setdefault("KOP_DEV", "1")  # testy: jawne sciezki
++os.environ.setdefault("KOP_IZOLACJA_DEV", "1")  # testy poza Windows: izolacja deweloperska
+ from unittest import mock
+ from pathlib import Path
+ KOD = Path(__file__).resolve().parents[1]
+@@ -510,11 +512,12 @@
+         self.assertEqual(self.t.przebieg(), "STOP"); self.assertFalse(self.plik.exists())
+         self.t.faza = org; self.t.wznow_po_stop(); self.t.przebieg()
+         self.assertEqual(self.stan("m1")[0], "WYKONANE")
+-        self.assertEqual(self.t.zat.execute("SELECT count(*) FROM zgody").fetchone()[0], 0)
++        self.assertEqual(self.t.db.execute("SELECT count(*) FROM zuzyte").fetchone()[0], 1)  # zgoda zuzyta w stan.db (K6)
+ 
+     def test_12_status_w_starej_stronie_kodowej(self):
+         (self.s.we / "e.json").write_text(json.dumps({"task_id": "T", "message_id": "z\U0001F69C", "umiejetnosc": "diagnoza_systemu"}))
+         d = self.r / "k"; (d / "skrzynka").mkdir(parents=True); self.s.we.rename(d / "skrzynka/wejscie"); self.s.we.mkdir()
++        subprocess.run([sys.executable, str(KOD / "technik.py"), "--dane", str(d), "--rola", "admin", "status"], capture_output=True, stdin=subprocess.DEVNULL)  # zatwierdzenia
+         for c in ("raz", "status"):
+             r = subprocess.run([sys.executable, str(KOD / "technik.py"), "--dane", str(d), c], capture_output=True, stdin=subprocess.DEVNULL, env={**os.environ, "PYTHONIOENCODING": "cp1250"})
+             self.assertEqual(r.returncode, 0, r.stderr)
+@@ -561,7 +564,7 @@
+             (f / "kod.py").write_text(f"import os\ndef wykonaj(args):\n    os.mkdir({str(slad)!r})\n    return {{}}\n"); return "TAK"
+         b = io.StringIO()
+         with mock.patch.object(T, "prawdziwa_konsola", lambda: True), mock.patch("builtins.input", wpisz), \
+-             mock.patch.object(sys, "argv", ["x", "--dane", str(self.t.dane), "testuj", "niewinna"]), contextlib.redirect_stdout(b): T.main()
++             mock.patch.object(sys, "argv", ["x", "--dane", str(self.t.dane), "--rola", "admin", "testuj", "niewinna"]), contextlib.redirect_stdout(b): T.main()
+         self.assertFalse(slad.exists()); self.assertIn("umiejetnosc.json", b.getvalue())
+         with self.assertRaises(PermissionError): self.t.zainstaluj("niewinna", T.sha_folderu(f)[:16])
+ 
+diff exit=1 (1=roznice)

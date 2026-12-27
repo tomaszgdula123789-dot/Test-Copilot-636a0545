@@ -1,0 +1,35 @@
+234:        if p.is_file() and "__pycache__" not in p.parts:
+564:    def wczytaj(self, nazwa):
+580:            r = uruchom([sys.executable, "-I", "-B", str(TU / "uruchom.py"), str(Path(folder) / "kod.py"), faza],
+279:    def wolno(self, nadawca):
+280:        return True  # o dostepie decyduja uprawnienia folderu
+340:    def wolno(self, nadawca):
+428:        CREATE TABLE IF NOT EXISTS zgody(skrot TEXT PRIMARY KEY, czas REAL);
+432:        CREATE TABLE IF NOT EXISTS sesja(id INTEGER PRIMARY KEY CHECK(id=1), tresc TEXT);
+444:        plik = self.dane / "podpis.key"
+447:            with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+492:        """0.1.8-p3: zwalnia polaczenia do stan.db i praca.lock. Bez tego Windows nie usunie katalogu (PermissionError)."""
+501:        self._blokada = sqlite3.connect(self.dane / "praca.lock", isolation_level=None, timeout=0)
+508:        (self.dane / "STOP").touch()
+509:        self.log("STOP")
+512:        (self.dane / "STOP").unlink(missing_ok=True)
+517:        if (self.dane / "STOP").exists():
+550:    def ustaw_sesje(self, tryb, umiejetnosci=(), katalogi=(), minuty=60):
+555:        self.db.execute("INSERT OR REPLACE INTO sesja VALUES(1,?)", (kanon(s),))
+571:        if sha_folderu(folder) != w[0]:
+614:        op = sha(kanon([mid, skrot, args]))
+643:            return "STOP"
+785:            self.db.execute("DELETE FROM zgody WHERE skrot=?", (sha(kanon([mid, skrot, args])),))
+884:                    if sha_folderu(kopia) != skrot:
+936:        if sha_folderu(f) != w[0]:
+938:        if kod != w[0][:8]:
+942:            shutil.copytree(f, cel)
+943:        if sha_folderu(cel) != w[0]:
+983:    def zgoda(self, mid, kod):
+1034:                if w != "STOP":
+1037:                w = "STOP"
+1076:    print(json.dumps({"stop": (t.dane / "STOP").exists(), "sesja": t.sesja(),
+9:import argparse, ast, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+900:                    stan, info = "PRZETESTOWANA", f"testy: {len(opis['testy'])}"
+934:        if not w or w[1] != "PRZETESTOWANA":
+942:            shutil.copytree(f, cel)

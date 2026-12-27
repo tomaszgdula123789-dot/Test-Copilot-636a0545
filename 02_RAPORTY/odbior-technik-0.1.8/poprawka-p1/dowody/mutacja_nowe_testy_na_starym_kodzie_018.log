@@ -1,0 +1,185 @@
+FFFFFFFFEEFFFFFFFFFF...........
+======================================================================
+ERROR: test_poza_windows_bez_pomiaru_ok (__main__.PomiaryCzasu.test_poza_windows_bez_pomiaru_ok)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 124, in test_poza_windows_bez_pomiaru_ok
+    self.assertIsNone(T.sprawdz_zaliczenia_proby(self.raport("NIEDOSTEPNE", ps=None), windows=False))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'technik' has no attribute 'sprawdz_zaliczenia_proby'
+
+======================================================================
+ERROR: test_proba_wymaga_ponizej_10_s (__main__.PomiaryCzasu.test_proba_wymaga_ponizej_10_s)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 117, in test_proba_wymaga_ponizej_10_s
+    self.assertIsNone(T.sprawdz_zaliczenia_proby(self.raport(DOBRY, ps=9.5), windows=True))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'technik' has no attribute 'sprawdz_zaliczenia_proby'
+
+======================================================================
+FAIL: test_brak_albo_zly_powershell_s_odrzucony (__main__.PomiaryCzasu.test_brak_albo_zly_powershell_s_odrzucony) (ps=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 114, in test_brak_albo_zly_powershell_s_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=ps), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_brak_albo_zly_powershell_s_odrzucony (__main__.PomiaryCzasu.test_brak_albo_zly_powershell_s_odrzucony) (ps='1.5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 114, in test_brak_albo_zly_powershell_s_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=ps), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_brak_albo_zly_powershell_s_odrzucony (__main__.PomiaryCzasu.test_brak_albo_zly_powershell_s_odrzucony) (ps=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 114, in test_brak_albo_zly_powershell_s_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=ps), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_brak_albo_zly_powershell_s_odrzucony (__main__.PomiaryCzasu.test_brak_albo_zly_powershell_s_odrzucony) (ps=-0.1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 114, in test_brak_albo_zly_powershell_s_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=ps), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_brak_albo_zly_powershell_s_odrzucony (__main__.PomiaryCzasu.test_brak_albo_zly_powershell_s_odrzucony) (ps=nan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 114, in test_brak_albo_zly_powershell_s_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=ps), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_odbior_i_zadanie_testowe_uzywaja_kryterium_proby (__main__.PomiaryCzasu.test_odbior_i_zadanie_testowe_uzywaja_kryterium_proby) (plik='instaluj.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 136, in test_odbior_i_zadanie_testowe_uzywaja_kryterium_proby
+    self.assertIn("sprawdz_zaliczenia_proby", (KOD / plik).read_text(encoding="utf-8"))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'sprawdz_zaliczenia_proby' not found in '"""Instalator Technika dla biezacego uzytkownika Windows. Bez administratora, autostartu i nadpisywania.\nUzycie: python instaluj.py [--cel FOLDER] [--bez-startu]"""\nimport argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, time\nfrom pathlib import Path\nTU = Path(__file__).resolve().parent\n\n\ndef stop(opis):\n    sys.exit("BLOCKED: " + opis)\n\n\ndef manifest(folder):\n    w = {}\n    for l in (folder / "MANIFEST_SHA256.txt").read_text(encoding="utf-8").splitlines():\n        h, n = l.split("  ", 1)\n        w[n.removeprefix("./")] = h\n    return w\n\n\ndef zgodny(folder):\n    """Kazdy plik z listy ma dobra sume i nie ma plikow spoza listy."""\n    m = manifest(folder)\n    sa = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts} - {"MANIFEST_SHA256.txt"}\n    zle = sorted(sa ^ set(m)) + [n for n in sorted(sa & set(m)) if hashlib.sha256((folder / n).read_bytes()).hexdigest() != m[n]]\n    return len(m), zle\n\n\ndef technik(program, dane, *a):\n    return subprocess.run([sys.executable, "-B", str(program / "technik.py"), "--dane", str(dane), *a], stdin=subprocess.DEVNULL,\n                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180, env={**os.environ, "PYTHONIOENCODING": "utf-8"})\n\n\ndef sprawdz_tresc(program, raport):\n    """Ta sama regula co w programie (technik.sprawdz_wynik_diagnozy), z kopii, ktora jest instalowana."""\n    import importlib.util\n    sys.dont_write_bytecode = True  # bez __pycache__ w instalowanej kopii\n    spec = importlib.util.spec_from_file_location("technik_proba", program / "technik.py")\n    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n    return m.sprawdz_wynik_diagnozy(raport)\n\n\ndef proba(program):\n    """Jedno zadanie odczytu, potem STOP. Na osobnych danych, ktore zaraz znikaja."""\n    with tempfile.TemporaryDirectory() as t:\n        d = Path(t) / "dane"; we = d / "skrzynka" / "wejscie"; wy = d / "skrzynka" / "wyjscie"\n        we.mkdir(parents=True)\n        zad = {"task_id": "INSTALACJA", "od": "INSTALATOR", "umiejetnosc": "diagnoza_systemu", "argumenty": {}}\n        (we / "1.json").write_text(json.dumps({**zad, "message_id": "i1"}))\n        r = technik(program, d, "raz")\n        typy = sorted(json.loads(p.read_text(encoding="utf-8"))["typ"] for p in wy.glob("*.json"))\n        if r.returncode or typy != ["ACK", "RESULT"]:\n            stop(f"proba odczytu: exit {r.returncode}, odpowiedzi {typy}\\n{r.stdout[-1500:]}\\n{r.stderr[-1500:]}")\n        wynik = [json.loads(p.read_text(encoding="utf-8")) for p in wy.glob("*.json")]\n        problem = sprawdz_tresc(program, next(x for x in wynik if x["typ"] == "RESULT"))\n        if problem:  # 0.1.7: liczy sie tresc wyniku, nie sam typ RESULT\n            stop(f"proba odczytu: RESULT bez poprawnej tresci: {problem}")\n        technik(program, d, "stop")\n        (we / "2.json").write_text(json.dumps({**zad, "message_id": "i2"}))\n        r = technik(program, d, "raz")\n        if r.returncode != 2 or len(list(wy.glob("*.json"))) != 2:\n            stop("STOP nie zadzialal")\n\n\ndef skrypt(plik, polecenie, koniec="pause"):\n    py = sys.executable\n    for zm in ("LOCALAPPDATA", "USERPROFILE"):  # bez polskich znakow z nazwy uzytkownika w pliku\n        k = os.environ.get(zm)\n        if k and py.lower().startswith(k.lower() + os.sep):\n            py = f"%{zm}%" + py[len(k):]\n            break\n    tekst = f"@echo off\\nchcp 65001 >nul\\ntitle KOPARKA\\n" + polecenie.replace("PYTHON", f\'"{py}"\').replace("TECHNIK ", f\'"{py}" -B "%~dp0program\\\\technik.py" --dane "%~dp0dane" \') + f"\\n{koniec}\\n"\n    plik.write_text(tekst, encoding="utf-8", newline="\\r\\n")\n\n\ndef main():\n    p = argparse.ArgumentParser()\n    p.add_argument("--cel", default=str(Path.home() / "KOPARKA-Technik"))\n    p.add_argument("--bez-startu", action="store_true")\n    a = p.parse_args()\n    if sys.version_info < (3, 10):\n        stop(f"potrzebny Python 3.10 lub nowszy, jest {sys.version.split()[0]}")\n    n, zle = zgodny(TU)\n    if zle:\n        stop(f"paczka uszkodzona albo zmieniona: {zle[:5]}")\n    print(f"1/4 paczka zgodna: {n} plikow")\n    cel = Path(a.cel).resolve(); program = cel / "program"\n    if cel.exists():\n        stop(f"folder juz istnieje, nic nie zmieniono: {cel}")\n    robocze = cel.with_name(cel.name + ".w_trakcie")\n    if robocze.exists():\n        stop(f"zostal folder po przerwanej instalacji: {robocze}")\n    shutil.copytree(TU, robocze / "program", ignore=shutil.ignore_patterns("__pycache__"))\n    if zgodny(robocze / "program")[1]:\n        stop("kopia niezgodna")\n    print("2/4 skopiowano i sprawdzono kopie")\n    proba(robocze / "program")\n    print("3/4 proba: jeden ACK, jeden RESULT z poprawna trescia, STOP dziala")\n    (robocze / "dane" / "skrzynka" / "wejscie").mkdir(parents=True)\n    skrypt(robocze / "START.cmd", "echo Technik pracuje w trybie NISKI. Nie zamykaj tego okna. Koniec pracy: STOP.cmd\\nTECHNIK petla --co 30")\n    skrypt(robocze / "STOP.cmd", "TECHNIK stop")\n    skrypt(robocze / "WZNOW.cmd", "TECHNIK wznow")\n    skrypt(robocze / "STATUS.cmd", "TECHNIK status")\n    skrypt(robocze / "ZADANIE_TESTOWE.cmd", \'PYTHON -B "%~dp0program\\\\zadanie_testowe.py" "%~dp0dane"\')\n    (robocze / "instalacja.log").write_text(json.dumps({"czas": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "python": sys.version, "cel": str(cel), "pliki": n,\n        "manifest_sha256": hashlib.sha256((robocze / "program" / "MANIFEST_SHA256.txt").read_bytes()).hexdigest(), "proba": "PASS"}, ensure_ascii=False, indent=2), encoding="utf-8")\n    for i in range(6):  # antywirus moze chwile trzymac swiezo skopiowane pliki\n        try:\n            os.replace(robocze, cel)\n            break\n        except PermissionError:\n            if i == 5:\n                stop(f"system blokuje zmiane nazwy folderu: {robocze}")\n            time.sleep(2)\n    print(f"4/4 ZAINSTALOWANO: {cel}")\n    if not a.bez_startu and sys.platform == "win32":\n        os.startfile(cel / "START.cmd")\n        print("Technik uruchomiony w osobnym oknie, tryb NISKI (tylko odczyt).")\n\n\nif __name__ == "__main__":\n    main()\n'
+
+======================================================================
+FAIL: test_odbior_i_zadanie_testowe_uzywaja_kryterium_proby (__main__.PomiaryCzasu.test_odbior_i_zadanie_testowe_uzywaja_kryterium_proby) (plik='zadanie_testowe.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 136, in test_odbior_i_zadanie_testowe_uzywaja_kryterium_proby
+    self.assertIn("sprawdz_zaliczenia_proby", (KOD / plik).read_text(encoding="utf-8"))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'sprawdz_zaliczenia_proby' not found in '"""Wklada do skrzynki jedno zadanie odczytu (diagnoza_systemu) i czeka na odpowiedz do 90 s."""\nimport json, os, sys, time\nfrom pathlib import Path\ns = Path(sys.argv[1]) / "skrzynka"\nmid = time.strftime("test-%Y%m%d-%H%M%S")\ntmp = s / "wejscie" / f"{mid}.tmp"\ntmp.write_text(json.dumps({"task_id": "TEST-01", "message_id": mid, "od": "Tomek", "umiejetnosc": "diagnoza_systemu", "argumenty": {}}), encoding="utf-8")\nos.replace(tmp, tmp.with_suffix(".json"))\nprint("Wyslano", mid, "- czekam na Technika (START.cmd musi byc wlaczony)")\nkoniec = time.time() + 90\nwhile time.time() < koniec:\n    for p in (s / "wyjscie").glob("*.json") if (s / "wyjscie").exists() else ():\n        w = json.loads(p.read_text(encoding="utf-8"))\n        if w["dotyczy"] == mid and w["typ"] != "ACK":\n            print(json.dumps(w, ensure_ascii=True, indent=2))\n            sys.path.insert(0, str(Path(__file__).resolve().parent))\n            from technik import sprawdz_wynik_diagnozy\n            problem = sprawdz_wynik_diagnozy(w)  # 0.1.7: RESULT liczy sie tylko z poprawna trescia\n            if problem:\n                sys.exit("NIEZALICZONE: " + problem)\n            print("ZALICZONE")\n            sys.exit(0)\n    time.sleep(2)\nsys.exit("Brak odpowiedzi. Sprawdz STATUS.cmd.")\n'
+
+======================================================================
+FAIL: test_powershell_s_99_odrzucone_jako_niemozliwe (__main__.PomiaryCzasu.test_powershell_s_99_odrzucone_jako_niemozliwe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 108, in test_powershell_s_99_odrzucone_jako_niemozliwe
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(DOBRY, ps=99), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_pusty_czasy_s_odrzucony (__main__.PomiaryCzasu.test_pusty_czasy_s_odrzucony)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 99, in test_pusty_czasy_s_odrzucony
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": {}}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_umiejetnosc_odrzuca_pusty_czasy_s (__main__.PomiaryCzasu.test_umiejetnosc_odrzuca_pusty_czasy_s)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 130, in test_umiejetnosc_odrzuca_pusty_czasy_s
+    self.assertIsNotNone(b)
+    ~~~~~~~~~~~~~~~~~~~~^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'import': 'abc'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'import': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'import': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'import': -1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'import': 51})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'import': nan})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'import': inf})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_zle_wartosci_czasow_odrzucone (__main__.PomiaryCzasu.test_zle_wartosci_czasow_odrzucone) (c={'nieznany': 1.0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut/technik/testy/test_regresja_018.py", line 105, in test_zle_wartosci_czasow_odrzucone
+    self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({**DOBRY, "czasy_s": c}), windows=True))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.006s
+
+FAILED (failures=18, errors=2)

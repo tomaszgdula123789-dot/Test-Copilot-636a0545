@@ -1,0 +1,296 @@
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p1/technik/PROBA_WINDOWS.md p2/technik/PROBA_WINDOWS.md
+--- p1/technik/PROBA_WINDOWS.md	2026-12-26 22:38:35.643053586 +0000
++++ p2/technik/PROBA_WINDOWS.md	2026-12-26 22:51:09.002160015 +0000
+@@ -1,28 +1,36 @@
+-# Propozycja próby Windows (tryb NISKI)
++# Procedura próby Windows na ASUS-ie (tryb NISKI) — wersja 0.1.8-p2
+ 
+-**Stan 26.12.2026 (0.1.8-p1):** paczka po audycie Doroty. Próba NIE jest wykonana. Wymagane: niezależny odbiór 0.1.8-p1 i zgoda Tomka. Wariant B (ASUS) dopiero po zaliczeniu wariantu A.
++**Stan:** próba NIEWYKONANA. Warunki startu: (1) niezależny odbiór paczki 0.1.8-p2 przez Dorotę AI (status ZALICZONE), (2) zgoda Tomka na izolowaną próbę na ASUS-ie.
+ 
+-**Kryterium zaliczenia (0.1.8-p1):** `INSTALUJ.cmd` krok 3/4 i `ZADANIE_TESTOWE.cmd` kończą się ZALICZONE tylko wtedy, gdy `sprawdz_zaliczenia_proby` przechodzi: poprawna treść RESULT, `windows.czasy_s` z kluczami i wartościami 0–50 s, `powershell_s` 0–50 s i **poniżej 10 s**. Każdy inny wynik → NIEZALICZONE.
+-**Stan wcześniejszy (0.1.6):** wariant A zablokowany: run 51457861109 nie wystartował, komunikat GitHub o nieudanych płatnościach lub limicie wydatków. Brak wyniku z ASUS-a w dowodach na Dysku. Dla 0.1.6 te same kroki; dodatkowo w wyniku kroku 4 sprawdzić `powershell_s` (cel: poniżej 10 s) i `windows.czasy_s`.
++**Zakres.** Jedna izolowana próba, tylko na ASUS-ie, w nowym katalogu. Brak runnera GitHub, brak GitHub Actions, brak usług płatnych, brak administratora, brak zmian ustawień Windows, brak autostartu, brak YOLO, brak wyłączania zabezpieczeń. Skrzynka folderowa (bez `--publikuj`, bez karty GitHub).
+ 
+-Status: wariant A uruchomiony 23.12.2026 za zgodą Tomka na testy w izolacji. Wersja 0.1.3 nie przeszła. Wyniki kolejnych wersji są w karcie GitHub #16. Wariant B nieuruchomiony. STOP pozostaje w mocy.
++**Wersje.** Nie uruchamiać 0.1.6 ani 0.1.7. Próbę wykonuje się wyłącznie na paczce zaakceptowanej przez odbiór.
+ 
+-**Korekta względem 0.1.2:** Windows Sandbox odpada, jeśli ASUS ma Windows Home. Microsoft podaje, że ta edycja nie jest obsługiwana. Edycja według wcześniejszej inwentaryzacji: Windows 11 Home Insider, do potwierdzenia.
++## Kryterium zaliczenia
++Próba jest ZALICZONA tylko, gdy wszystkie poniższe są spełnione:
++1. `py testy\test_technik.py` — 72 OK, kod wyjścia 0.
++2. `py testy\test_zabicia.py odczyt` i `py testy\test_zabicia.py zmiana 1 15` — kod wyjścia 0 (można dzielić zakresami).
++3. `INSTALUJ.cmd` — kroki 1–4/4 kończą się bez BLOCKED. Krok 3/4 (`sprawdz_zaliczenia_proby`) przechodzi.
++4. `ZADANIE_TESTOWE.cmd` — ZALICZONE.
++5. W wyniku RESULT: `windows.czasy_s` ma dokładnie klucze import, dziennik, uslugi, procesy; wartości 0–50 s; są niemalejące (czasy są skumulowane od startu skryptu); `procesy` nie przekracza `powershell_s`.
++6. `powershell_s` jest liczbą z zakresu 0–50 s i **poniżej 10 s**.
++7. Skrzynka: dokładnie jeden ACK i jeden RESULT na jedno zadanie.
++8. `py technik.py stop`, drugie zadanie: BLOCKED TRYB_NISKI albo brak zmian poza folderem danych; nic poza `dane\` się nie zmieniło.
++
++Każdy inny wynik (także BLOCKED z kodem `POWERSHELL_*` lub NIEZALICZONE) oznacza WSTRZYMANE. BLOCKED przy błędzie jest poprawnym zachowaniem, ale próba jest wtedy wstrzymana.
++
++## Kroki
++1. Rozpakować paczkę do nowego katalogu `C:\Test\technik0.1.8-p2\`. Sprawdzić SHA-256 zip (zgodny z `SHA256SUMS.txt`) i `sha256sum`/`certutil` dla pliku `MANIFEST_SHA256.txt`. Zapisać wynik.
++2. Kroki z kryterium 1–2, zapis logów i kodów wyjścia.
++3. `INSTALUJ.cmd`, zapis pełnego wyjścia.
++4. `ZADANIE_TESTOWE.cmd` przy działającym `START.cmd`, zapis wyniku JSON.
++5. Kroki 7–8, zapis logów.
++6. Zebrać logi, kody wyjścia, SHA-256 i czasy do odbioru. Nic nie wysyłać na zewnątrz bez zgody Tomka.
++
++## Konfiguracja NISKI (z kodu 0.1.8-p2)
++- Domyślnie i po wygaśnięciu sesji: NISKI. Tylko operacje `ryzyko: odczyt` (np. `diagnoza_systemu`).
++- Operacje zmiany w NISKI: BLOCKED TRYB_NISKI. Zmiana sesji wymaga poleceń Tomka, nie zadania.
++- Start: `START.cmd` (`TECHNIK petla --co 30`). Stop: `STOP.cmd` lub `py technik.py stop`. Wznowienie: `WZNOW.cmd`.
+ 
+-| Wariant | Dotyka ASUS-a | Uwagi |
+-|---|---|---|
+-| A. Jednorazowy Windows w chmurze (GitHub Actions) | nie | Zalecany jako pierwszy. Zużywa miesięczny limit konta. Wymaga zgody na uruchomienie runnera i umieszczenia paczki w repo. To Windows Server, więc sprawdza kod na Windows, ale nie ASUS-a. |
+-| B. Maszyna wirtualna na ASUS-ie | tak | Wymaga instalacji programu i obrazu Windows. Dopiero po A i osobnej zgodzie. |
+-
+-**Aktualizacja 0.1.5:** Tomek zlecił instalację i uruchomienie 23.12.2026 o 23:00. Droga na ASUS-ie: `INSTALUJ.cmd`, tryb NISKI, skrzynka folderowa.
+-
+-**Granice próby w chmurze:** uprawnienia zadania tylko do odczytu, bez sekretów, bez `--publikuj`, bez sesji KONTROLNY i PEŁNY, ręczny start, limit 10 minut.
+-
+-**Kroki:** 1) SHA-256 paczki i manifest. 2) `testy\test_technik.py`. 3) `testy\test_zabicia.py odczyt` i `zmiana`. 4) Jedno zadanie `diagnoza_systemu` ze skrzynki folderowej. 5) `stop`, kolejne zadanie, sprawdzenie, że nic nie ruszyło. 6) Logi i SHA-256 do odbioru.
+-
+-**Zaliczenie:** wszystkie testy przechodzą, dokładnie jeden ACK i jeden RESULT, żadnej zmiany poza folderem danych, STOP działa. Inny wynik: WSTRZYMANE.
+-
+-Źródła:
+-https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/
+-https://docs.github.com/en/billing/concepts/product-billing/github-actions
+-https://docs.github.com/en/billing/reference/product-usage-included
++## Przerwanie i wznowienie
++Jeśli próba zostanie przerwana, nie powtarzać zmiany. Sprawdzić `STATUS.cmd` i dziennik, zapisać stan, zgłosić WSTRZYMANE z pełnym logiem. Wznowienie tylko po decyzji Tomka.
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p1/technik/technik.py p2/technik/technik.py
+--- p1/technik/technik.py	2026-12-26 22:37:58.447944744 +0000
++++ p2/technik/technik.py	2026-12-26 22:51:21.427539028 +0000
+@@ -9,7 +9,7 @@
+ import argparse, ast, contextlib, hashlib, hmac, json, math, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+ from pathlib import Path
+ 
+-WERSJA = "0.1.8-p1"
++WERSJA = "0.1.8-p2"
+ TU = Path(__file__).resolve().parent
+ TRYBY = ("NISKI", "KONTROLNY", "PELNY")
+ # stan zadania -> (typ wiadomosci, kolor, status slowny, domyslny nastepny krok)
+@@ -18,7 +18,7 @@
+           "BLOCKED": ("BLOCKED", "CZERWONY", "BLOKADA", "decyzja Tomka")}
+ FAZY = {"odczyt": {"wykonaj"}, "zmiana": {"migawka", "wykonaj", "sprawdz", "cofnij"}}
+ # SHA-256 umiejetnosci dostarczanych z programem; zmieniony plik nie zostanie uruchomiony.
+-WBUDOWANE = {"diagnoza_systemu": "95dc302e6033f499e4f4acaef9d873f2331fcc28acdd785ad33a4241d75e1974",
++WBUDOWANE = {"diagnoza_systemu": "f9e052d08ae815b6fb775f076344ff6b70d25e5a0bb321d00b81889363339b91",
+              "ustaw_konfiguracje": "10614d9b62dd95879596c07120e6221d6a893c7531e9b749a4636e0619234264",
+              "utworz_folder": "722db323c7e8c49b0652864a11e7408012b764c4e7686e2efe7a812325de872a"}
+ MAX_ZADANIE, MAX_ID, MAX_KOMENTARZ, MAX_NIEZGODNYCH, MAX_BLOKOW = 20000, 200, 60000, 5, 20
+@@ -103,25 +103,38 @@
+     return subprocess.CompletedProcess(polecenie, p.returncode, wy, bl)
+ 
+ 
+-# 0.1.8-p1: pomiary czasu. Limit 50 s = timeout PowerShell w umiejetnosci; prog 10 s = kryterium zaliczenia proby (PROBA_WINDOWS.md).
+-CZASY_KLUCZE = {"import", "dziennik", "uslugi", "procesy"}
++# 0.1.8-p2: pomiary czasu. Czasy w czasy_s sa skumulowane od startu skryptu PowerShell, w tej kolejnosci.
++# Limit 50 s = timeout PowerShell w umiejetnosci; prog 10 s = kryterium zaliczenia proby (PROBA_WINDOWS.md).
++CZASY_KOLEJNOSC = ("import", "dziennik", "uslugi", "procesy")
++CZASY_KLUCZE = set(CZASY_KOLEJNOSC)
+ LIMIT_POWERSHELL_S = 50
+ PROG_ZALICZENIA_S = 10.0
++TOLERANCJA_S = 0.05
+ 
+ 
+ def czas_poprawny(x):
+-    """Liczba (nie bool), skonczona, z przedzialu 0..LIMIT_POWERSHELL_S."""
+-    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and 0 <= x <= LIMIT_POWERSHELL_S
++    """Liczba (nie bool), skonczona, z przedzialu 0..LIMIT_POWERSHELL_S. Bez math.isfinite na int (OverflowError)."""
++    if isinstance(x, bool) or not isinstance(x, (int, float)):
++        return False
++    if isinstance(x, float) and not math.isfinite(x):
++        return False
++    return 0 <= x <= LIMIT_POWERSHELL_S
+ 
+ 
+-def sprawdz_czasy(win):
++def sprawdz_czasy(win, ps=None):
++    """None = spojne. Kompletny zestaw, wartosci 0..50, rosnace skumulowane czasy, procesy <= powershell_s (jesli podane)."""
+     c = win.get("czasy_s")
+-    if not isinstance(c, dict) or not c:
+-        return "czasy_s: pusty albo nie jest slownikiem"
+-    if not set(c) <= CZASY_KLUCZE:
+-        return f"czasy_s: nieznane klucze {sorted(set(c) - CZASY_KLUCZE)}"
+-    if not all(czas_poprawny(v) for v in c.values()):
++    if not isinstance(c, dict):
++        return "czasy_s: nie jest slownikiem"
++    if set(c) != CZASY_KLUCZE:
++        return f"czasy_s: klucze {sorted(c)}, wymagane {list(CZASY_KOLEJNOSC)}"
++    wart = [c[k] for k in CZASY_KOLEJNOSC]
++    if not all(czas_poprawny(v) for v in wart):
+         return f"czasy_s: wartosc spoza 0..{LIMIT_POWERSHELL_S} s: {c}"
++    if any(b + TOLERANCJA_S < a for a, b in zip(wart, wart[1:])):
++        return f"czasy_s: nie rosna (sa skumulowane): {c}"
++    if ps is not None and wart[-1] > ps + TOLERANCJA_S:
++        return f"czasy_s.procesy {wart[-1]} s wieksze niz powershell_s {ps} s: sprzeczne pomiary"
+     return None
+ 
+ 
+@@ -144,10 +157,10 @@
+         return f"Windows: niepelny wynik PowerShell: {str(win)[:200]}"
+     if any(not isinstance(x, dict) for k in ("bledy", "uslugi", "procesy") for x in win[k]):
+         return f"Windows: zle typy pol PowerShell: {str(win)[:200]}"
+-    if problem := sprawdz_czasy(win):
+-        return f"Windows: {problem}"
+     if not czas_poprawny(w.get("powershell_s")):
+-        return f"Windows: brak albo bledny powershell_s: {w.get('powershell_s')!r}"
++        return f"Windows: brak albo bledny powershell_s: {str(w.get('powershell_s'))[:40]}"
++    if problem := sprawdz_czasy(win, w["powershell_s"]):
++        return f"Windows: {problem}"
+     return None
+ 
+ 
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p1/technik/testy/test_regresja_017.py p2/technik/testy/test_regresja_017.py
+--- p1/technik/testy/test_regresja_017.py	2026-12-26 22:37:58.448233776 +0000
++++ p2/technik/testy/test_regresja_017.py	2026-12-26 22:51:58.516854006 +0000
+@@ -8,7 +8,7 @@
+ import technik as T  # noqa: E402
+ 
+ DIAG = KOD / "umiejetnosci" / "diagnoza_systemu" / "kod.py"
+-DOBRY = json.dumps({"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {"import": 0.1}})  # 0.1.8-p1: pusty czasy_s odrzucany
++DOBRY = json.dumps({"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {"import": 0.1, "dziennik": 0.2, "uslugi": 0.3, "procesy": 0.4}})  # 0.1.8-p1: pusty czasy_s odrzucany
+ POSTEP = '#< CLIXML\r\n<Objs Version="1.1.0.1"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T></TN></Obj></Objs>'
+ BLAD_CLIXML = '#< CLIXML\r\n<Objs Version="1.1.0.1"><S S="Error">Get-CimInstance : Access denied_x000D__x000A_</S></Objs>'
+ 
+@@ -80,7 +80,9 @@
+         self.assertEqual(w["blokada"]["kod"], "POWERSHELL_WYNIK")
+ 
+     def test_poprawny_wynik_to_dane(self):
+-        w = self.uruchom(return_value=subprocess.CompletedProcess([], 0, DOBRY, POSTEP))
++        # 0.1.8-p2: zamockowany subprocess nie zajmuje czasu, wiec powershell_s ~ 0 s; czasy musza byc spojne z tym pomiarem
++        zerowy = json.dumps({"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {"import": 0.0, "dziennik": 0.0, "uslugi": 0.0, "procesy": 0.0}})
++        w = self.uruchom(return_value=subprocess.CompletedProcess([], 0, zerowy, POSTEP))
+         self.assertNotIn("blokada", w); self.assertIsNone(T.sprawdz_wynik_diagnozy({"typ": "RESULT", "wynik": {"wynik": w}}, windows=True))
+ 
+ 
+@@ -90,7 +92,7 @@
+ 
+ class TrescWyniku(unittest.TestCase):
+     def test_reguly(self):
+-        dobry = {"bledy": [], "uslugi": [], "procesy": [], "czasy_s": {"import": 0.1}}  # 0.1.8: realny wynik zawsze ma czasy_s
++        dobry = {"bledy": [], "uslugi": [], "procesy": [], "czasy_s": {"import": 0.1, "dziennik": 0.2, "uslugi": 0.3, "procesy": 0.4}}  # 0.1.8: realny wynik zawsze ma czasy_s
+         przypadki = [(raport(dobry), True, None), (raport("NIEDOSTEPNE"), False, None),
+                      (raport({"blad": "exit 1"}), True, "blad"),           # falszywy PASS z 0.1.5/0.1.6
+                      (raport("NIEDOSTEPNE"), True, "niepelny"), (raport({"bledy": []}), True, "niepelny"),
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p1/technik/testy/test_regresja_018.py p2/technik/testy/test_regresja_018.py
+--- p1/technik/testy/test_regresja_018.py	2026-12-26 22:37:58.448375071 +0000
++++ p2/technik/testy/test_regresja_018.py	2026-12-26 22:51:21.427718321 +0000
+@@ -7,7 +7,7 @@
+ import technik as T  # noqa: E402
+ 
+ DIAG = KOD / "umiejetnosci" / "diagnoza_systemu" / "kod.py"
+-DOBRY = {"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {"import": 0.1}}
++DOBRY = {"bledy": [], "uslugi": [], "procesy": [{"ProcessName": "x"}], "czasy_s": {"import": 0.1, "dziennik": 0.2, "uslugi": 0.3, "procesy": 0.4}}
+ POSTEP = '#< CLIXML\r\n<Objs Version="1.1.0.1"><Obj S="progress" RefId="0"><TN RefId="0"><T>X</T></TN></Obj></Objs>'
+ OSTRZEZENIE = '#< CLIXML\r\n<Objs Version="1.1.0.1"><S S="Warning">Uwaga: brak danych_x000D__x000A_</S></Objs>'
+ 
+@@ -136,5 +136,60 @@
+                 self.assertIn("sprawdz_zaliczenia_proby", (KOD / plik).read_text(encoding="utf-8"))
+ 
+ 
++class SpojnoscPomiarow(unittest.TestCase):
++    """0.1.8-p2: kompletnosc i spojnosc czasow skumulowanych; PROBA_WINDOWS.md bez wariantu z GitHub Actions."""
++
++    def raport(self, c, ps=1.5):
++        return {"typ": "RESULT", "wynik": {"wynik": {"system": "s", "python": "3", "dysk_wolne_proc": 1.0,
++                "windows": {"bledy": [], "uslugi": [], "procesy": [], "czasy_s": c}, "powershell_s": ps}}}
++
++    def test_niekompletny_zestaw_odrzucony(self):
++        for c in ({"import": 0.1}, {"import": 0.1, "dziennik": 0.2, "uslugi": 0.3}, {"import": 0.1, "dziennik": 0.2, "uslugi": 0.3, "procesy": 0.4, "x": 0.5}):
++            with self.subTest(c=c):
++                self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(c), windows=True))
++
++    def test_sprzeczne_pomiary_odrzucone(self):
++        # 49 s na etapach, lacznie 1.5 s (zgloszenie Doroty)
++        c = {"import": 49, "dziennik": 49, "uslugi": 49, "procesy": 49}
++        self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport(c, ps=1.5), windows=True))
++        # skumulowane, ale malejace
++        self.assertIsNotNone(T.sprawdz_wynik_diagnozy(self.raport({"import": 2, "dziennik": 1, "uslugi": 3, "procesy": 4}), windows=True))
++
++    def test_spojne_pomiary_przyjete(self):
++        c = {"import": 10, "dziennik": 20, "uslugi": 30, "procesy": 49}
++        self.assertIsNone(T.sprawdz_wynik_diagnozy(self.raport(c, ps=49.5), windows=True))
++
++    def test_bardzo_duze_liczby_bez_wyjatku(self):
++        big = 10 ** 400
++        for raport in (self.raport({"import": big, "dziennik": big, "uslugi": big, "procesy": big}, ps=1.5),
++                       self.raport({"import": 0.1, "dziennik": 0.2, "uslugi": 0.3, "procesy": 0.4}, ps=big)):
++            with self.subTest():
++                p = T.sprawdz_wynik_diagnozy(raport, windows=True)
++                self.assertIsInstance(p, str)
++        d = diag()
++        dane, b = d.ocen_powershell(0, json.dumps({"bledy": [], "uslugi": [], "procesy": [], "czasy_s": {"import": big, "dziennik": 1, "uslugi": 1, "procesy": 1}}), "")
++        self.assertIsNotNone(b)
++
++    def test_zgodnosc_dwoch_implementacji(self):
++        """Umiejetnosc (osobny proces) i rdzen musza sie zgadzac co do kompletnosci i kolejnosci czasow."""
++        d = diag()
++        przypadki = [{"import": 0.1, "dziennik": 0.2, "uslugi": 0.3, "procesy": 0.4},
++                     {"import": 0.1}, {}, {"import": 2, "dziennik": 1, "uslugi": 3, "procesy": 4},
++                     {"import": True, "dziennik": 1, "uslugi": 1, "procesy": 1}, {"import": 0.1, "dziennik": 0.2, "uslugi": 0.3, "procesy": 51},
++                     {"import": 49, "dziennik": 49, "uslugi": 49, "procesy": 49}]
++        for c in przypadki:
++            with self.subTest(c=c):
++                ok_skill = d.typy_wyniku_ok({"bledy": [], "uslugi": [], "procesy": [], "czasy_s": c})
++                ok_rdzen = T.sprawdz_czasy({"czasy_s": c}) is None
++                self.assertEqual(ok_skill, ok_rdzen)
++
++    def test_procedura_bez_wariantu_github(self):
++        tekst = (KOD / "PROBA_WINDOWS.md").read_text(encoding="utf-8")
++        self.assertNotIn("Wariant A", tekst)
++        self.assertNotIn("zalecany jako pierwszy", tekst.lower())
++        self.assertNotIn("uruchomienie runnera", tekst.lower())
++        self.assertIn("10 s", tekst)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p1/technik/umiejetnosci/diagnoza_systemu/kod.py p2/technik/umiejetnosci/diagnoza_systemu/kod.py
+--- p1/technik/umiejetnosci/diagnoza_systemu/kod.py	2026-12-26 22:37:07.828440742 +0000
++++ p2/technik/umiejetnosci/diagnoza_systemu/kod.py	2026-12-26 22:50:59.444745326 +0000
+@@ -1,4 +1,4 @@
+-import json, os, platform, re, shutil, subprocess, sys, time
++import json, math, os, platform, re, shutil, subprocess, sys, time
+ from pathlib import Path
+ 
+ # 0.1.6: rdzen przekazuje okrojone srodowisko (bez LOCALAPPDATA, PSModulePath, ProgramFiles).
+@@ -57,19 +57,28 @@
+     return CLIXML_OPRAWA.sub("", CLIXML_POSTEP.sub("", tekst)).strip() == ""
+ 
+ 
+-CZASY_KLUCZE = {"import", "dziennik", "uslugi", "procesy"}
++CZASY_KOLEJNOSC = ("import", "dziennik", "uslugi", "procesy")  # 0.1.8-p2: skumulowane czasy od startu
+ LIMIT_CZASU_S = 50  # timeout PowerShell ponizej
++TOLERANCJA_S = 0.05
+ 
+ 
+ def czas_ok(x):
+-    return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and 0 <= x <= LIMIT_CZASU_S
++    if isinstance(x, bool) or not isinstance(x, (int, float)):
++        return False
++    if isinstance(x, float) and not math.isfinite(x):
++        return False
++    return 0 <= x <= LIMIT_CZASU_S
+ 
+ 
+ def typy_wyniku_ok(d):
+-    """0.1.8-p1: listy slownikow dla bledy/uslugi/procesy; czasy_s niepusty slownik z kluczami CZASY_KLUCZE i wartosciami 0..50 s."""
++    """0.1.8-p2: listy slownikow dla bledy/uslugi/procesy; czasy_s: dokladnie 4 klucze, wartosci 0..50 s, rosnace."""
+     c = d.get("czasy_s")
+-    return (all(isinstance(d[k], list) and all(isinstance(x, dict) for x in d[k]) for k in KLUCZE_PS)
+-            and isinstance(c, dict) and bool(c) and set(c) <= CZASY_KLUCZE and all(czas_ok(v) for v in c.values()))
++    if not all(isinstance(d[k], list) and all(isinstance(x, dict) for x in d[k]) for k in KLUCZE_PS):
++        return False
++    if not isinstance(c, dict) or set(c) != set(CZASY_KOLEJNOSC):
++        return False
++    wart = [c[k] for k in CZASY_KOLEJNOSC]
++    return all(czas_ok(v) for v in wart) and not any(b + TOLERANCJA_S < a for a, b in zip(wart, wart[1:]))
+ 
+ 
+ def ocen_powershell(returncode, stdout, stderr):
+diff exit=1 (1=roznice)

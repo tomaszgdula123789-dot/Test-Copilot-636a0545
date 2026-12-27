@@ -1,0 +1,243 @@
+diff -ru -x __pycache__ x017/technik/MANIFEST_SHA256.txt x018/technik/MANIFEST_SHA256.txt
+--- x017/technik/MANIFEST_SHA256.txt	2026-12-26 03:20:20.000000000 +0000
++++ x018/technik/MANIFEST_SHA256.txt	2026-12-26 02:40:18.000000000 +0000
+@@ -1,19 +1,20 @@
+ bdb91a4ecb79f5ef57d29e56f2b661d189bd411cf87ca940ae3d2f6fe1a40607  INSTALUJ.cmd
+ 63864ac4eecc6968976f256de75b08dd4d7844692c364ebeefcc274fa1a59c14  PROBA_WINDOWS.md
+-585be475b4cfae3e9cacf6d154aeba1cc6af1c890d163e138a7a3e93c2a48b11  README.md
++03ab75c6ce490ab1b676c0b1e46a6b40dc272cd7689037196af6b6942b384f61  README.md
+ 7494e3db2caf2d9ab4e24285516bb6e98893dfe0bc7bbbcdc89d63d97857e286  instaluj.py
+-10ecac369f39197db2a2e5cc20fbae59842669a1ca57f0eecdb060cbdf69f4e2  technik.py
+-e0bb252ca279a95df2371097de612fe3a3bbe09ebe9f398f82fbad1a99a9b3ec  testy.log
++f1fd9a8e09cd476788977a289b1709d3f3c2cf3091b41cc8ce79feb7a18e4103  technik.py
++865a38cb592ad37ed27fe451502842f5cd45091f66a9672e9ecfe9a7af41c8ab  testy.log
+ 2ff7c85b1db4a28682baf9a0e017eb01744729acfa944d42b3c1bbf7c0cb8272  testy/atrapa_gh.py
+ ca1dbba7c1f6628f4837424ce481d533409f9419ecb72320f95bf9b9ea2a6da1  testy/dowod_bledu.py
+ 9723fe2561ed94271921ed40e91a505fe8b9005400462469e08508a6a208394c  testy/dowod_niekompletny.py
+ 68a7864e28f0d72183146663e1d369b75a4185aba5f47efbfc47a65429819cc4  testy/dowod_odczytu.py
+ b2ed255f9b3fa4bd6616ec3abfd865a6db7e6c980c33a304d5a6114dedc1cca6  testy/test_diagnoza_srodowisko.py
+-3d65c32b5f455d08197ebbbd649b84be9f95154072c522006319f47ac845d6e4  testy/test_regresja_017.py
++8006960f4c30f9da1a6c1d4c2d7b85869b40090030eb227339602caba2da2fe5  testy/test_regresja_017.py
++697b04ef9b0d3876df2f6e5d867992c463d04a43431ccd97677b4e48ee9a6c46  testy/test_regresja_018.py
+ 5bb17710b999d79e53dee1810dbc3c74a9186aaeaaf4d57b3be6b202fd1edfd1  testy/test_technik.py
+ f75f42a803bbf6cf94808ef16021236ad90f2458b94d2e5ef21011a447d34274  testy/test_zabicia.py
+-088730ea296f367c12302853d16409c2b39f04c2f78e36b0cc95f0cb613ed66b  umiejetnosci/diagnoza_systemu/kod.py
+-7614e8545c48cbe81f7437a761a1cddee98115b988333ee3ef703ade64e20f0f  umiejetnosci/diagnoza_systemu/umiejetnosc.json
++5eae454bf1fa6232f7f507ab9b482c03356b59375c5d6d03f39fd093c34abf88  umiejetnosci/diagnoza_systemu/kod.py
++3b9d89d10a24ab33abff4c4d85db1a65cf51f4f12d8cf19334a9292387a774ef  umiejetnosci/diagnoza_systemu/umiejetnosc.json
+ 8ac6a078f54847943296f7999adc0927007dac1171750c7f07476f667bcd050c  umiejetnosci/ustaw_konfiguracje/kod.py
+ bf64130787da42c7bdf6861f68cd9797aac946189442a9eba6a6336fd1cf2208  umiejetnosci/ustaw_konfiguracje/umiejetnosc.json
+ 60f6df6a38ef5a58ac4174076d282e605ddb8bdab345cf5d09a5ab7fc60f1988  umiejetnosci/utworz_folder/kod.py
+diff -ru -x __pycache__ x017/technik/README.md x018/technik/README.md
+--- x017/technik/README.md	2026-12-26 03:18:44.000000000 +0000
++++ x018/technik/README.md	2026-12-26 02:40:16.000000000 +0000
+@@ -1,6 +1,6 @@
+-# KOPARKA Technik 0.1.7 (KOP-TECH-01, etap 1)
++# KOPARKA Technik 0.1.8 (KOP-TECH-01, etap 1)
+ 
+-Status: **WSTRZYMANE (FAIL-CLOSED)** do niezależnego odbioru. Testy 0.1.7: tylko Linux (chmura); gałąź Windows symulowana. Wersji 0.1.6 nie uruchamiać. Na Windows NIEZWERYFIKOWANE. W chwili zbudowania paczki na ASUS-ie nie uruchamiano niczego.
++Status: **WSTRZYMANE (FAIL-CLOSED)** do niezależnego odbioru. Testy 0.1.8: tylko Linux (chmura); gałąź Windows symulowana. Wersji 0.1.6 i 0.1.7 nie uruchamiać. Na Windows NIEZWERYFIKOWANE. W chwili zbudowania paczki na ASUS-ie nie uruchamiano niczego.
+ Wymaga Pythona 3.10+, bez dodatkowych pakietów. Skrzynka GitHub wymaga zalogowanego `gh`.
+ 
+ ## Co robi
+@@ -30,6 +30,13 @@
+ Nie wymaga administratora, nie zmienia ustawień Windows, nie dodaje autostartu i nie nadpisuje istniejącej instalacji.
+ W folderze instalacji: `START.cmd`, `STOP.cmd`, `WZNOW.cmd`, `STATUS.cmd`, `ZADANIE_TESTOWE.cmd`. Odinstalowanie: `STOP.cmd`, zamknięcie okna Technika i usunięcie folderu.
+ 
++## Zmiany w 0.1.8 (stderr przy exit 0 i typy JSON)
++- **L:** tekst w stderr PowerShell przy exit 0 daje BLOCKED (`POWERSHELL_BLAD`). Wcześniej wykrywany był tylko ciąg `S="Error"`, więc zwykły tekst lub ostrzeżenie przechodziły. Dopuszczalny jest wyłącznie postęp CLIXML (`<Obj S="progress">`) i pusty stderr.
++- **M:** typy pól wyniku PowerShell są sprawdzane: `bledy`, `uslugi`, `procesy` to listy obiektów, `czasy_s` to obiekt. Zły typ daje BLOCKED (`POWERSHELL_WYNIK`). Ta sama reguła jest w `sprawdz_wynik_diagnozy`.
++- `diagnoza_systemu` 0.1.4; suma w `WBUDOWANE` przeliczona (`47b86e82…`). Pozostałe umiejętności bez zmian.
++- Testy: `testy/test_regresja_018.py` (11 przypadków). Test 017 zmieniono tylko w fixture: dodano `czasy_s`, bo realny wynik PowerShell zawsze je zawiera.
++- Na Windows NIEZWERYFIKOWANE. Pełny zestaw testów zabicia, instalator i próba na ASUS-ie nie były uruchamiane.
++
+ ## Zmiany w 0.1.7 (fałszywy PASS)
+ - **J:** błąd PowerShell w `diagnoza_systemu` 0.1.3 daje BLOCKED, nigdy RESULT: niezerowy exit (`POWERSHELL_BLAD`), błąd zapisany w stderr przy exit 0 (`POWERSHELL_BLAD`), przekroczenie 50 s (`POWERSHELL_LIMIT`), brak programu (`POWERSHELL_BRAK`), pusty, zepsuty albo niepełny JSON (`POWERSHELL_WYNIK`). Wcześniej błąd trafiał do RESULT jako `windows.blad`.
+ - **K:** instalator (krok 3/4) i `ZADANIE_TESTOWE.cmd` oceniają treść RESULT regułą `technik.sprawdz_wynik_diagnozy`, nie sam typ. Na Windows wymagane listy `bledy`, `uslugi`, `procesy`; poza Windows `NIEDOSTEPNE`. Inaczej: BLOCKED / NIEZALICZONE.
+diff -ru -x __pycache__ x017/technik/technik.py x018/technik/technik.py
+--- x017/technik/technik.py	2026-12-26 03:17:36.000000000 +0000
++++ x018/technik/technik.py	2026-12-26 02:38:42.000000000 +0000
+@@ -1,4 +1,4 @@
+-"""KOPARKA Technik - rdzen (prototyp 0.1.7). Tylko biblioteka standardowa Pythona 3.10+.
++"""KOPARKA Technik - rdzen (prototyp 0.1.8). Tylko biblioteka standardowa Pythona 3.10+.
+ 
+ Rdzen nie zna zadnej konkretnej umiejetnosci. Umiejetnosc to folder: umiejetnosc.json + kod.py.
+ Kontrakt kod.py:
+@@ -9,7 +9,7 @@
+ import argparse, ast, contextlib, hashlib, hmac, json, os, re, secrets, shutil, signal, sqlite3, subprocess, sys, tempfile, time, unicodedata
+ from pathlib import Path
+ 
+-WERSJA = "0.1.7"
++WERSJA = "0.1.8"
+ TU = Path(__file__).resolve().parent
+ TRYBY = ("NISKI", "KONTROLNY", "PELNY")
+ # stan zadania -> (typ wiadomosci, kolor, status slowny, domyslny nastepny krok)
+@@ -18,7 +18,7 @@
+           "BLOCKED": ("BLOCKED", "CZERWONY", "BLOKADA", "decyzja Tomka")}
+ FAZY = {"odczyt": {"wykonaj"}, "zmiana": {"migawka", "wykonaj", "sprawdz", "cofnij"}}
+ # SHA-256 umiejetnosci dostarczanych z programem; zmieniony plik nie zostanie uruchomiony.
+-WBUDOWANE = {"diagnoza_systemu": "7cde21a03536767392bd2cca74de7ea8e6ee871d6e6e4e436f169a032ab98930",
++WBUDOWANE = {"diagnoza_systemu": "47b86e8262bed9c122282c5b7ea11091da713cbc9c39e1e8adac4e78d3a7a1f8",
+              "ustaw_konfiguracje": "10614d9b62dd95879596c07120e6221d6a893c7531e9b749a4636e0619234264",
+              "utworz_folder": "722db323c7e8c49b0652864a11e7408012b764c4e7686e2efe7a812325de872a"}
+ MAX_ZADANIE, MAX_ID, MAX_KOMENTARZ, MAX_NIEZGODNYCH, MAX_BLOKOW = 20000, 200, 60000, 5, 20
+@@ -104,7 +104,7 @@
+ 
+ 
+ def sprawdz_wynik_diagnozy(raport, windows=None):
+-    """0.1.7: tresc RESULT diagnoza_systemu, nie sam typ. None = poprawny, inaczej opis problemu."""
++    """0.1.7: tresc RESULT diagnoza_systemu, nie sam typ. 0.1.8: takze typy pol. None = poprawny, inaczej opis problemu."""
+     windows = sys.platform == "win32" if windows is None else windows
+     if not isinstance(raport, dict) or raport.get("typ") != "RESULT":
+         return f"typ {raport.get('typ') if isinstance(raport, dict) else type(raport).__name__}, nie RESULT"
+@@ -120,6 +120,8 @@
+         return None if win == "NIEDOSTEPNE" else f"poza Windows oczekiwano NIEDOSTEPNE, jest {str(win)[:80]}"
+     if not isinstance(win, dict) or "blad" in win or any(not isinstance(win.get(k), list) for k in ("bledy", "uslugi", "procesy")):
+         return f"Windows: niepelny wynik PowerShell: {str(win)[:200]}"
++    if any(not isinstance(x, dict) for k in ("bledy", "uslugi", "procesy") for x in win[k]) or not isinstance(win.get("czasy_s"), dict):
++        return f"Windows: zle typy pol PowerShell: {str(win)[:200]}"
+     return None
+ 
+ 
+diff -ru -x __pycache__ x017/technik/testy/test_regresja_017.py x018/technik/testy/test_regresja_017.py
+--- x017/technik/testy/test_regresja_017.py	2026-12-26 03:18:16.000000000 +0000
++++ x018/technik/testy/test_regresja_017.py	2026-12-26 02:39:28.000000000 +0000
+@@ -90,7 +90,7 @@
+ 
+ class TrescWyniku(unittest.TestCase):
+     def test_reguly(self):
+-        dobry = {"bledy": [], "uslugi": [], "procesy": []}
++        dobry = {"bledy": [], "uslugi": [], "procesy": [], "czasy_s": {}}  # 0.1.8: realny wynik zawsze ma czasy_s
+         przypadki = [(raport(dobry), True, None), (raport("NIEDOSTEPNE"), False, None),
+                      (raport({"blad": "exit 1"}), True, "blad"),           # falszywy PASS z 0.1.5/0.1.6
+                      (raport("NIEDOSTEPNE"), True, "niepelny"), (raport({"bledy": []}), True, "niepelny"),
+Only in x018/technik/testy: test_regresja_018.py
+diff -ru -x __pycache__ x017/technik/testy.log x018/technik/testy.log
+--- x017/technik/testy.log	2026-12-26 03:20:20.000000000 +0000
++++ x018/technik/testy.log	2026-12-26 02:40:08.000000000 +0000
+@@ -1,3 +1,5 @@
++# Testy 0.1.8 (Linux, python 3.13.18); gałąź Windows symulowana
++=== testy/test_technik.py
+ test_01_crlf_jeden_wynik (__main__.Audyt013.test_01_crlf_jeden_wynik) ... ok
+ test_01_stala_niezgodnosc_ma_limit (__main__.Audyt013.test_01_stala_niezgodnosc_ma_limit) ... ok
+ test_02_zla_wiadomosc_nie_zatrzymuje_innych (__main__.Audyt013.test_02_zla_wiadomosc_nie_zatrzymuje_innych) ... ok
+@@ -27,7 +29,7 @@
+ test_F_awarie_sieci_nie_zuzywaja_limitu (__main__.Audyt014.test_F_awarie_sieci_nie_zuzywaja_limitu) ... ok
+ test_G_wielkosc_liter (__main__.Audyt014.test_G_wielkosc_liter) ... ok
+ test_H_wycofana_nie_wraca (__main__.Audyt014.test_H_wycofana_nie_wraca) ... ok
+-test_N02_zadanie_na_dalszej_stronie (__main__.Audyt014.test_N02_zadanie_na_dalszej_stronie) ... /usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f5a9768b1f0>
++test_N02_zadanie_na_dalszej_stronie (__main__.Audyt014.test_N02_zadanie_na_dalszej_stronie) ... /usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefe43cb010>
+   obj, end = self.scan_once(s, idx)
+ ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ ok
+@@ -78,6 +80,46 @@
+ test_wyjscie_poza_zakres (__main__.Tryby.test_wyjscie_poza_zakres) ... ok
+ 
+ ----------------------------------------------------------------------
+-Ran 72 tests in 31.017s
++Ran 72 tests in 28.102s
+ 
+ OK
++exit=0
++=== testy/test_regresja_017.py
++test_blokada_umiejetnosci_daje_BLOCKED_nie_RESULT (__main__.Kopia.test_blokada_umiejetnosci_daje_BLOCKED_nie_RESULT) ... ok
++test_instalator_odrzuca_RESULT_z_bledem (__main__.Kopia.test_instalator_odrzuca_RESULT_z_bledem) ... ok
++test_instalator_przepuszcza_poprawny (__main__.Kopia.test_instalator_przepuszcza_poprawny) ... ok
++test_blad_w_stderr_mimo_exit_0 (__main__.OcenaPowerShell.test_blad_w_stderr_mimo_exit_0) ... ok
++test_brak_klucza_albo_pole_blad (__main__.OcenaPowerShell.test_brak_klucza_albo_pole_blad) ... ok
++test_niezerowy_exit (__main__.OcenaPowerShell.test_niezerowy_exit) ... ok
++test_poprawny (__main__.OcenaPowerShell.test_poprawny) ... ok
++test_pusty_i_zepsuty_wynik (__main__.OcenaPowerShell.test_pusty_i_zepsuty_wynik) ... ok
++test_sam_postep_w_stderr_nie_jest_bledem (__main__.OcenaPowerShell.test_sam_postep_w_stderr_nie_jest_bledem) ... ok
++test_reguly (__main__.TrescWyniku.test_reguly) ... ok
++test_blad_powershell_to_blokada (__main__.WykonajNaWindows.test_blad_powershell_to_blokada) ... ok
++test_brak_powershell_to_blokada (__main__.WykonajNaWindows.test_brak_powershell_to_blokada) ... ok
++test_limit_czasu_to_blokada (__main__.WykonajNaWindows.test_limit_czasu_to_blokada) ... ok
++test_poprawny_wynik_to_dane (__main__.WykonajNaWindows.test_poprawny_wynik_to_dane) ... ok
++test_pusty_wynik_to_blokada (__main__.WykonajNaWindows.test_pusty_wynik_to_blokada) ... ok
++
++----------------------------------------------------------------------
++Ran 15 tests in 0.575s
++
++OK
++exit=0
++=== testy/test_regresja_018.py
++...........
++----------------------------------------------------------------------
++Ran 11 tests in 0.015s
++
++OK
++exit=0
++=== testy/test_diagnoza_srodowisko.py
++test_bez_danych_uzytkownika_sekretow_i_zapisu (__main__.Srodowisko.test_bez_danych_uzytkownika_sekretow_i_zapisu) ... ok
++test_pelna_sciezka_i_tylko_moduly_systemowe (__main__.Srodowisko.test_pelna_sciezka_i_tylko_moduly_systemowe) ... ok
++test_skrypt_bez_autoladowania_i_bez_obejscia_polityki (__main__.Srodowisko.test_skrypt_bez_autoladowania_i_bez_obejscia_polityki) ... ok
++
++----------------------------------------------------------------------
++Ran 3 tests in 0.012s
++
++OK
++exit=0
+diff -ru -x __pycache__ x017/technik/umiejetnosci/diagnoza_systemu/kod.py x018/technik/umiejetnosci/diagnoza_systemu/kod.py
+--- x017/technik/umiejetnosci/diagnoza_systemu/kod.py	2026-12-26 03:17:12.000000000 +0000
++++ x018/technik/umiejetnosci/diagnoza_systemu/kod.py	2026-12-26 02:38:26.000000000 +0000
+@@ -1,4 +1,4 @@
+-import json, os, platform, shutil, subprocess, sys, time
++import json, os, platform, re, shutil, subprocess, sys, time
+ from pathlib import Path
+ 
+ # 0.1.6: rdzen przekazuje okrojone srodowisko (bez LOCALAPPDATA, PSModulePath, ProgramFiles).
+@@ -42,18 +42,41 @@
+     return {"blokada": {"kod": kod, "opis": opis[:400]}}
+ 
+ 
++CLIXML_POSTEP = re.compile(r'<Obj S="progress".*?</Obj>', re.S)
++CLIXML_OPRAWA = re.compile(r'#< CLIXML|</?Objs[^>]*>', re.S)
++
++
++def stderr_czysty(stderr):
++    """0.1.8: True tylko dla pustego stderr albo samego postepu CLIXML.
++    Kazdy inny tekst (zwykly tekst, ostrzezenie, blad CLIXML) to problem, takze przy exit 0."""
++    tekst = (stderr or "").strip()
++    if not tekst:
++        return True
++    if not tekst.startswith("#< CLIXML"):
++        return False
++    return CLIXML_OPRAWA.sub("", CLIXML_POSTEP.sub("", tekst)).strip() == ""
++
++
++def typy_wyniku_ok(d):
++    """0.1.8: listy slownikow dla bledy/uslugi/procesy, slownik dla czasy_s."""
++    return (all(isinstance(d[k], list) and all(isinstance(x, dict) for x in d[k]) for k in KLUCZE_PS)
++            and isinstance(d.get("czasy_s"), dict))
++
++
+ def ocen_powershell(returncode, stdout, stderr):
+-    """(dane, None) albo (None, blokada). 0.1.7: kazdy blad PowerShell to BLOCKED, nigdy RESULT."""
++    """(dane, None) albo (None, blokada). 0.1.8: kazdy blad, takze tekst w stderr przy exit 0, to BLOCKED."""
+     if returncode != 0:
+         return None, blokada("POWERSHELL_BLAD", f"exit {returncode}: {(stderr or '').strip()[-300:]}")
+-    if 'S="Error"' in (stderr or ""):  # blad zapisany przez PowerShell jako CLIXML mimo exit 0
+-        return None, blokada("POWERSHELL_BLAD", f"exit 0, ale stderr zawiera blad: {stderr.strip()[-300:]}")
++    if not stderr_czysty(stderr):
++        return None, blokada("POWERSHELL_BLAD", f"exit 0, ale stderr zawiera tekst lub blad: {(stderr or '').strip()[-300:]}")
+     try:
+         d = json.loads(stdout)
+     except (ValueError, TypeError):
+         return None, blokada("POWERSHELL_WYNIK", f"wynik nie jest JSON: {(stdout or '')[:200]!r}")
+     if not isinstance(d, dict) or any(k not in d for k in KLUCZE_PS) or "blad" in d:
+         return None, blokada("POWERSHELL_WYNIK", f"niepelny wynik, klucze: {sorted(d) if isinstance(d, dict) else type(d).__name__}")
++    if not typy_wyniku_ok(d):
++        return None, blokada("POWERSHELL_WYNIK", "zle typy pol: oczekiwano list slownikow i slownika czasy_s")
+     return d, None
+ 
+ 
+diff -ru -x __pycache__ x017/technik/umiejetnosci/diagnoza_systemu/umiejetnosc.json x018/technik/umiejetnosci/diagnoza_systemu/umiejetnosc.json
+--- x017/technik/umiejetnosci/diagnoza_systemu/umiejetnosc.json	2026-12-26 03:17:12.000000000 +0000
++++ x018/technik/umiejetnosci/diagnoza_systemu/umiejetnosc.json	2026-12-26 02:38:36.000000000 +0000
+@@ -1 +1 @@
+-{"nazwa": "diagnoza_systemu", "wersja": "0.1.3", "ryzyko": "odczyt", "opis": "System, dysk; na Windows takze bledy z dziennika (24 h), zatrzymane uslugi autostartu i najciezsze procesy. Tylko odczyt."}
+\ No newline at end of file
++{"nazwa": "diagnoza_systemu", "wersja": "0.1.4", "ryzyko": "odczyt", "opis": "System, dysk; na Windows takze bledy z dziennika (24 h), zatrzymane uslugi autostartu i najciezsze procesy. Tylko odczyt."}
+\ No newline at end of file
+diff exit=1 (1 = roznice)
