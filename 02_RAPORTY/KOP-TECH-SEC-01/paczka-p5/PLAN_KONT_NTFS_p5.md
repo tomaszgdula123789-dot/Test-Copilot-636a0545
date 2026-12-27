@@ -57,4 +57,4 @@ Dla każdej ścieżki z tabeli: (a) `icacls <ścieżka>` nie zawiera ACE dla kon
 ## 5. Granice tego planu (co NIE jest zamknięte)
 - Tożsamość żądającego podpisu/zużycia opiera się na ACL katalogu zadań, nie na uwierzytelnieniu procesu. Pełne zamknięcie = nazwany potok z kontrolą SID klienta (do potwierdzenia, MS: `GetNamedPipeClientProcessId`, `ImpersonateNamedPipeClient`, ACL potoku) — osobny etap.
 - Każdy proces działający jako KOP-RUN może wysłać żądanie w dozwolonych typach i celach. To jest akceptowany zakres ryzyka do odbioru.
-- Zatwierdzone umiejętności działają z prawami KOP-RUN (proces, nie piaskownica). To ograniczenie architektury; zob. ZAMKNIECIE_LUK_I_PROJEKT.md.
+- Zatwierdzone umiejętności działają z prawami KOP-RUN (proces, nie piaskownica). To ograniczenie architektury; zob. ZAMKNIECIE_LUK_I_WDROZENIE.md.

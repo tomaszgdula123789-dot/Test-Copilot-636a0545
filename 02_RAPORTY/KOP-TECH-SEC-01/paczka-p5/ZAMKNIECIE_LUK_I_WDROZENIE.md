@@ -51,7 +51,7 @@ Każdy etap kończy się zapisem: `icacls` przed i po, logi, SHA-256, decyzja.
 | N9 | `testuj` z `KOP_PROBA_PIERWSZA=1` | `PermissionError` | test `test_testy_zablokowane_w_pierwszej_probie` |
 | N10 | `zatwierdzone` wskazane wewnątrz katalogu instalacji | instalator odmawia | kod `instaluj.py` (`zat == cel` / zagnieżdżenie) |
 | N11 | start bez `--zatwierdzone` / bez `KOP_DEV` | BLOCKED | test `test_brak_zatwierdzonych_bez_dev_zablokowany` |
-| N12 | `wznow` bez klawiatury lub z roli RUN | BLOCKED | test `test_run_nie_zdejmuje_stopu`, `test_zatwierdzenia_wymagaja_klawiatury` |
+| N12 | `wznow` bez klawiatury lub z roli RUN | BLOCKED | test `test_run_nie_zdejmuje_stopu`, `test_zatwierdzenia_wymagaja_klawiatury` (test_technik.py, klasa Konsola) |
 | N13 | wstrzymanie procesu Windows: uruchomienie bez przydziału do Job | proces nie rusza | BLOCKED: wymaga Windows |
 
 ## D. Wycofanie zmian (punkt 4)
