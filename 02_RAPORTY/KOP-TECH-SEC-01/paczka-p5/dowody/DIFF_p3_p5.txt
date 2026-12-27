@@ -1,14 +1,33 @@
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/PROBA_WINDOWS.md p5/technik/PROBA_WINDOWS.md
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/PROBA_WINDOWS.md p5r2/technik/PROBA_WINDOWS.md
 --- p3/technik/PROBA_WINDOWS.md	2026-12-26 23:15:01.102871006 +0000
-+++ p5/technik/PROBA_WINDOWS.md	2026-12-27 01:14:43.318345317 +0000
-@@ -1,36 +1,84 @@
++++ p5r2/technik/PROBA_WINDOWS.md	2026-12-27 01:30:20.822935520 +0000
+@@ -1,36 +1,103 @@
 -# Procedura próby Windows na ASUS-ie (tryb NISKI) — wersja 0.1.8-p2
-+# Procedura próby Windows — KOPARKA Technik 0.1.8-p5
++# Procedura próby Windows — KOPARKA Technik 0.1.8-p5 (wersja z zamknięciem P4-01..P4-05)
  
 -**Stan:** próba NIEWYKONANA. Warunki startu: (1) niezależny odbiór paczki 0.1.8-p2 przez Dorotę AI (status ZALICZONE), (2) zgoda Tomka na izolowaną próbę na ASUS-ie.
 +**STATUS: NIEWYKONANA.** Ten dokument nie zezwala na próbę. Warunki poniżej muszą być spełnione *wszystkie* i zapisane w dokumencie odbioru.
  
 -**Zakres.** Jedna izolowana próba, tylko na ASUS-ie, w nowym katalogu. Brak runnera GitHub, brak GitHub Actions, brak usług płatnych, brak administratora, brak zmian ustawień Windows, brak autostartu, brak YOLO, brak wyłączania zabezpieczeń. Skrzynka folderowa (bez `--publikuj`, bez karty GitHub).
++## 0. Zakazy pierwszej próby (P4-05) — obowiązkowe
++- **ZAKAZ testowania propozycji** podczas pierwszej próby. W środowisku próby ustawić `KOP_PROBA_PIERWSZA=1`; kod (`testuj`) odrzuca wtedy wywołanie. Żadnego `testuj`, `zainstaluj` ani uruchomienia kodu propozycji. Dopuszczalne są wyłącznie zatwierdzone wbudowane umiejętności (np. `diagnoza_systemu`).
++- **ZAKAZ** `KOP_DEV=1` i `KOP_IZOLACJA_DEV=1` w środowisku próby (P4-04, P4-02).
++- **ZAKAZ** uruchamiania TECHNIKA na produkcyjnych danych; próba wyłącznie w izolowanym katalogu.
++
++## 0a. Jawne ścieżki (P4-04)
++- Wszystkie wywołania podają `--dane` i `--zatwierdzone` jawnie. `--zatwierdzone` wskazuje katalog z ACL administratora, **poza** katalogiem instalacji i poza `--dane`. Instalator odmawia domyślnej lokalizacji.
++
++## 0b. Podpis i rejestr zużyć (P4-01, P4-03)
++- Podpisujący uruchamiany jest **przed** rolą RUN: `py podpisujacy.py uruchom --klucz <plik> --zadania <run>\podpis\zadania --odpowiedzi <run>\podpis\odpowiedzi --cel github:<wlasciciel>/<repo>#<karta> --zuzycia <run>\podpis\zuzycia --rejestr <sig>\rejestr_zuzyc.txt`. `--cel` jest jawną listą operatora; poza nią podpis nie powstaje.
++- Rejestr zużyć (`rejestr_zuzyc.txt`) jest prowadzony wyłącznie przez podpisującego i tylko do dopisywania. Konto RUN nie ma do niego zapisu.
++- Zgoda zużywana jest po migawce, tuż przed pierwszą mutacją. Zmiana nieudana przed mutacją wymaga nowej zgody.
++
++## 0c. Wznowienie
++- `wznow` wymaga roli admin i prawdziwej klawiatury, po decyzji Tomka. Zatrzymanie (`stop`) wymaga roli admin, bez klawiatury (świadomy wybór: awaryjne zatrzymanie).
++
++## 0d. Izolacja testów (P4-02) — stan
++- Na Windows proces testowy startuje wstrzymany (`CREATE_SUSPENDED`), zostaje przydzielony do Job Object, a dopiero potem wznawiany wątek. To jest **własny projekt** (dokumentacja MS wymaga wstrzymanego startu tylko dla ograniczenia `JOB_OBJECT_SECURITY_ONLY_TOKEN`). Status: NIEZWERYFIKOWANE na Windows — izolacja testów propozycji jest **BLOCKED**; w próbie testy propozycji są i tak zakazane (0).
++
 +## 1. Zakres i granice
 +- Jedna izolowana próba na ASUS-ie w nowym katalogu, pod kontami przygotowanymi przez administratora. Brak zmian kont, NTFS, rejestru i zabezpieczeń w czasie próby poza krokami wpisanymi w sekcji 4.
 +- Bez administratora w czasie próby. Bez runnera GitHub, bez GitHub Actions, bez usług płatnych, bez autostartu, bez instalacji produkcyjnej.
@@ -119,9 +138,9 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/PROBA_WINDOWS.md p5/te
 -Jeśli próba zostanie przerwana, nie powtarzać zmiany. Sprawdzić `STATUS.cmd` i dziennik, zapisać stan, zgłosić WSTRZYMANE z pełnym logiem. Wznowienie tylko po decyzji Tomka.
 +## 8. Dowody do odbioru
 +Pełne SHA-256 (`sha256sum`), logi z kodami wyjścia, ACL przed i po, zrzut dziennika, czasy. Dane prywatne (nazwy kont, procesów, komputera, zawartość kluczy) **nie** trafiają do repozytorium.
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/README.md p5/technik/README.md
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/README.md p5r2/technik/README.md
 --- p3/technik/README.md	2026-12-26 23:15:01.102979606 +0000
-+++ p5/technik/README.md	2026-12-27 01:12:34.218463177 +0000
++++ p5r2/technik/README.md	2026-12-27 01:26:07.371214386 +0000
 @@ -30,6 +30,17 @@
  Nie wymaga administratora, nie zmienia ustawień Windows, nie dodaje autostartu i nie nadpisuje istniejącej instalacji.
  W folderze instalacji: `START.cmd`, `STOP.cmd`, `WZNOW.cmd`, `STATUS.cmd`, `ZADANIE_TESTOWE.cmd`. Odinstalowanie: `STOP.cmd`, zamknięcie okna Technika i usunięcie folderu.
@@ -140,9 +159,9 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/README.md p5/technik/R
  ## Zmiany w 0.1.8-p1 (poprawka po audycie Doroty, bez zmiany zakresu)
  - **N:** `czasy_s` musi być niepustym słownikiem z kluczami `import`, `dziennik`, `uslugi`, `procesy` i wartościami liczbowymi 0–50 s (wartość logiczna, tekst, `NaN`, ujemna lub powyżej 50 nie przechodzą). Sprawdzane w `kod.py` (`typy_wyniku_ok`) i w `technik.sprawdz_wynik_diagnozy`.
  - **O:** na Windows `powershell_s` musi być obecne i w zakresie 0–50 s. Brak albo zła wartość daje BLOCKED/NIEZALICZONE.
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/instaluj.py p5/technik/instaluj.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/instaluj.py p5r2/technik/instaluj.py
 --- p3/technik/instaluj.py	2026-12-26 23:15:01.103047844 +0000
-+++ p5/technik/instaluj.py	2026-12-27 01:12:57.052990162 +0000
++++ p5r2/technik/instaluj.py	2026-12-27 01:26:54.364947929 +0000
 @@ -26,7 +26,8 @@
  
  
@@ -161,7 +180,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/instaluj.py p5/technik
          r = technik(program, d, "raz")
          typy = sorted(json.loads(p.read_text(encoding="utf-8"))["typ"] for p in wy.glob("*.json"))
          if r.returncode or typy != ["ACK", "RESULT"]:
-@@ -54,7 +56,7 @@
+@@ -54,21 +56,22 @@
          problem = sprawdz_tresc(program, next(x for x in wynik if x["typ"] == "RESULT"))
          if problem:  # 0.1.7: liczy sie tresc wyniku, nie sam typ RESULT
              stop(f"proba odczytu: RESULT bez poprawnej tresci: {problem}")
@@ -170,37 +189,69 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/instaluj.py p5/technik
          (we / "2.json").write_text(json.dumps({**zad, "message_id": "i2"}))
          r = technik(program, d, "raz")
          if r.returncode != 2 or len(list(wy.glob("*.json"))) != 2:
-@@ -68,7 +70,7 @@
+             stop("STOP nie zadzialal")
+ 
+ 
+-def skrypt(plik, polecenie, koniec="pause"):
++def skrypt(plik, polecenie, koniec="pause", zatwierdzone=None):
+     py = sys.executable
+     for zm in ("LOCALAPPDATA", "USERPROFILE"):  # bez polskich znakow z nazwy uzytkownika w pliku
+         k = os.environ.get(zm)
          if k and py.lower().startswith(k.lower() + os.sep):
              py = f"%{zm}%" + py[len(k):]
              break
 -    tekst = f"@echo off\nchcp 65001 >nul\ntitle KOPARKA\n" + polecenie.replace("PYTHON", f'"{py}"').replace("TECHNIK ", f'"{py}" -B "%~dp0program\\technik.py" --dane "%~dp0dane" ') + f"\n{koniec}\n"
-+    tekst = f"@echo off\nchcp 65001 >nul\ntitle KOPARKA\n" + polecenie.replace("PYTHON", f'"{py}"').replace("TECHNIK ", f'"{py}" -B "%~dp0program\\technik.py" --dane "%~dp0dane" --zatwierdzone "%~dp0zatwierdzone" ') + f"\n{koniec}\n"
++    zat = zatwierdzone or "%~dp0zatwierdzone"  # P4-04: bezwzgledna sciezka podana przez administratora
++    tekst = f"@echo off\nchcp 65001 >nul\ntitle KOPARKA\n" + polecenie.replace("PYTHON", f'"{py}"').replace("TECHNIK ", f'"{py}" -B "%~dp0program\\technik.py" --dane "%~dp0dane" --zatwierdzone "{zat}" ') + f"\n{koniec}\n"
      plik.write_text(tekst, encoding="utf-8", newline="\r\n")
  
  
-@@ -96,9 +98,15 @@
+@@ -76,6 +79,7 @@
+     p = argparse.ArgumentParser()
+     p.add_argument("--cel", default=str(Path.home() / "KOPARKA-Technik"))
+     p.add_argument("--bez-startu", action="store_true")
++    p.add_argument("--zatwierdzone", default=None, help="katalog zatwierdzen z ACL administratora, POZA katalogiem instalacji (P4-04)")
+     a = p.parse_args()
+     if sys.version_info < (3, 10):
+         stop(f"potrzebny Python 3.10 lub nowszy, jest {sys.version.split()[0]}")
+@@ -83,7 +87,12 @@
+     if zle:
+         stop(f"paczka uszkodzona albo zmieniona: {zle[:5]}")
+     print(f"1/4 paczka zgodna: {n} plikow")
++    if not a.zatwierdzone:
++        stop("podaj --zatwierdzone: katalog z ACL administratora (P4-04, brak domyslnej lokalizacji)")
++    zat = Path(a.zatwierdzone).resolve()
+     cel = Path(a.cel).resolve(); program = cel / "program"
++    if zat == cel or cel in zat.parents or zat in cel.parents:
++        stop("zatwierdzenia nie moga lezec w katalogu instalacji ani go zawierac (P4-04)")
+     if cel.exists():
+         stop(f"folder juz istnieje, nic nie zmieniono: {cel}")
+     robocze = cel.with_name(cel.name + ".w_trakcie")
+@@ -96,10 +105,16 @@
      proba(robocze / "program")
      print("3/4 proba: jeden ACK, jeden RESULT z poprawna trescia, STOP dziala")
      (robocze / "dane" / "skrzynka" / "wejscie").mkdir(parents=True)
+-    skrypt(robocze / "START.cmd", "echo Technik pracuje w trybie NISKI. Nie zamykaj tego okna. Koniec pracy: STOP.cmd\nTECHNIK petla --co 30")
+-    skrypt(robocze / "STOP.cmd", "TECHNIK stop")
+-    skrypt(robocze / "WZNOW.cmd", "TECHNIK wznow")
+-    skrypt(robocze / "STATUS.cmd", "TECHNIK status")
 +    # zatwierdzenia tworzy rola admin, zanim cokolwiek uruchomi rola run (kolejnosc: admin init -> run)
 +    init = subprocess.run([sys.executable, "-B", str(robocze / "program" / "technik.py"), "--dane", str(robocze / "dane"),
-+                           "--zatwierdzone", str(robocze / "zatwierdzone"), "--rola", "admin", "status"],
++                           "--zatwierdzone", str(zat), "--rola", "admin", "status"],
 +                          capture_output=True, text=True, stdin=subprocess.DEVNULL)
 +    if init.returncode:
 +        stop(f"nie utworzono zatwierdzen: {init.stderr[-300:]}")
-     skrypt(robocze / "START.cmd", "echo Technik pracuje w trybie NISKI. Nie zamykaj tego okna. Koniec pracy: STOP.cmd\nTECHNIK petla --co 30")
--    skrypt(robocze / "STOP.cmd", "TECHNIK stop")
--    skrypt(robocze / "WZNOW.cmd", "TECHNIK wznow")
-+    skrypt(robocze / "STOP.cmd", "TECHNIK --rola admin stop")
-+    skrypt(robocze / "WZNOW.cmd", "TECHNIK --rola admin wznow")
-     skrypt(robocze / "STATUS.cmd", "TECHNIK status")
++    skrypt(robocze / "START.cmd", "echo Technik pracuje w trybie NISKI. Nie zamykaj tego okna. Koniec pracy: STOP.cmd\nTECHNIK petla --co 30", zatwierdzone=str(zat))
++    skrypt(robocze / "STOP.cmd", "TECHNIK --rola admin stop", zatwierdzone=str(zat))
++    skrypt(robocze / "WZNOW.cmd", "TECHNIK --rola admin wznow", zatwierdzone=str(zat))
++    skrypt(robocze / "STATUS.cmd", "TECHNIK status", zatwierdzone=str(zat))
      skrypt(robocze / "ZADANIE_TESTOWE.cmd", 'PYTHON -B "%~dp0program\\zadanie_testowe.py" "%~dp0dane"')
      (robocze / "instalacja.log").write_text(json.dumps({"czas": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "python": sys.version, "cel": str(cel), "pliki": n,
-Only in p5/technik: podpisujacy.py
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/technik.py
+         "manifest_sha256": hashlib.sha256((robocze / "program" / "MANIFEST_SHA256.txt").read_bytes()).hexdigest(), "proba": "PASS"}, ensure_ascii=False, indent=2), encoding="utf-8")
+Only in p5r2/technik: podpisujacy.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5r2/technik/technik.py
 --- p3/technik/technik.py	2026-12-26 23:16:07.580467795 +0000
-+++ p5/technik/technik.py	2026-12-27 01:14:07.320983147 +0000
++++ p5r2/technik/technik.py	2026-12-27 01:32:07.911400467 +0000
 @@ -6,10 +6,10 @@
    ryzyko "zmiana":  migawka(args), wykonaj(args), sprawdz(args) -> {"ok": bool}, cofnij(args, stan)
  Kazda faza moze zwrocic {"blokada": {"kod","opis","naprawa": {"umiejetnosc","argumenty"}}}.
@@ -226,7 +277,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
  # SHA-256 umiejetnosci dostarczanych z programem; zmieniony plik nie zostanie uruchomiony.
  WBUDOWANE = {"diagnoza_systemu": "f9e052d08ae815b6fb775f076344ff6b70d25e5a0bb321d00b81889363339b91",
               "ustaw_konfiguracje": "10614d9b62dd95879596c07120e6221d6a893c7531e9b749a4636e0619234264",
-@@ -82,13 +87,62 @@
+@@ -82,13 +87,103 @@
          return False
  
  
@@ -277,21 +328,62 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
 +    return job
 +
 +
++CREATE_SUSPENDED = 0x00000004  # CreateProcess: glowny watek wstrzymany do ResumeThread (MS Learn)
++
++
++def _wznow_watki_windows(pid):
++    """P4-02: wznawia watki procesu wstrzymanego (Toolhelp32 + OpenThread + ResumeThread; API udokumentowane w MS Learn).
++    Bez wznowionego watku proces nie rusza; brak watkow = wyjatek. NIEZWERYFIKOWANE na Windows."""
++    import ctypes
++    from ctypes import wintypes
++    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
++    class WPIS(ctypes.Structure):
++        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ThreadID", wintypes.DWORD),
++                    ("th32OwnerProcessID", wintypes.DWORD), ("tpBasePri", wintypes.LONG), ("tpDeltaPri", wintypes.LONG),
++                    ("dwFlags", wintypes.DWORD)]
++    k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
++    snap = k32.CreateToolhelp32Snapshot(0x4, 0)  # TH32CS_SNAPTHREAD
++    if not snap or snap == ctypes.c_void_p(-1).value:  # INVALID_HANDLE_VALUE
++        raise RuntimeError("Toolhelp32: brak migawki watkow")
++    try:
++        wpis, n = WPIS(), 0
++        wpis.dwSize = ctypes.sizeof(WPIS)
++        ok = k32.Thread32First(snap, ctypes.byref(wpis))
++        while ok:
++            if wpis.th32OwnerProcessID == pid:
++                h = k32.OpenThread(0x0002, False, wpis.th32ThreadID)  # THREAD_SUSPEND_RESUME
++                if not h or k32.ResumeThread(h) == 0xFFFFFFFF:
++                    if h:
++                        k32.CloseHandle(h)
++                    raise RuntimeError("ResumeThread: nie wznowiono watku")
++                k32.CloseHandle(h)
++                n += 1
++            ok = k32.Thread32Next(snap, ctypes.byref(wpis))
++    finally:
++        k32.CloseHandle(snap)
++    if n == 0:
++        raise RuntimeError("Toolhelp32: nie znaleziono watku procesu")
++    return n
++
++
 +def uruchom(polecenie, wejscie=None, limit=60, izolacja=False, **k):
 +    """subprocess.run, ktory po przekroczeniu czasu konczy tez procesy potomne trzymajace potoki.
 +    izolacja=True (0.1.8-p4): na Windows proces w Job Object; poza Windows bez Job (zwykle testy)."""
      if sys.platform != "win32":
          k["start_new_session"] = True
++    elif izolacja:
++        k["creationflags"] = k.get("creationflags", 0) | CREATE_SUSPENDED  # P4-02: proces stoi do przydzialu do Job
      p = subprocess.Popen(polecenie, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True, encoding="utf-8", errors="replace", **k)
 +    job = None
      try:
 +        if izolacja and sys.platform == "win32":
-+            job = _ogranicz_zadanie_windows(p)
++            job = _ogranicz_zadanie_windows(p)  # najpierw Job ...
++            _wznow_watki_windows(p.pid)          # ... dopiero potem proces rusza
          wy, bl = p.communicate(wejscie or "", timeout=limit)
      except BaseException:
          if sys.platform == "win32":
-@@ -100,6 +154,10 @@
+@@ -100,6 +195,10 @@
          with contextlib.suppress(subprocess.TimeoutExpired, ValueError, OSError):
              p.communicate(timeout=5)
          raise
@@ -302,7 +394,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
      return subprocess.CompletedProcess(polecenie, p.returncode, wy, bl)
  
  
-@@ -226,13 +284,20 @@
+@@ -226,13 +325,20 @@
  
  
  def pliki_folderu(folder):
@@ -326,7 +418,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
      return pliki
  
  
-@@ -309,7 +374,7 @@
+@@ -309,7 +415,7 @@
          self.repo, self.karta, self.publikuj, self.program = repo, int(karta), publikuj, list(program)
          self.gh = gh or self._gh
          self.cel = f"github:{repo.lower()}#{self.karta}"
@@ -335,7 +427,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          self._konto = None
          self.zleceniodawcy = {z.lower() for z in zleceniodawcy}  # puste = tylko wlasne konto
  
-@@ -381,7 +446,9 @@
+@@ -381,7 +487,9 @@
          Podpis HMAC obejmuje skrzynke docelowa i cala wiadomosc."""
          ikona = {"NIEBIESKI": "\U0001F535 ", "CZERWONY": "\U0001F534 "}.get(w.get("kolor"), "")
          naglowek = f"## {ikona}{jedna_linia(w['projekt'])} | {jedna_linia(w['status'])}\n\n" if ikona else ""
@@ -346,7 +438,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          return (f"{naglowek}{w['typ']} {w['task_id']} | TECHNIK | {w['dotyczy']}\n\n```\n"
                  f"{json.dumps(w, ensure_ascii=False, indent=2)}\n```\n<!-- technik:{podpis} -->")
  
-@@ -394,8 +461,8 @@
+@@ -394,8 +502,8 @@
      def wyslij(self, w):
          if not self.publikuj:
              return None
@@ -357,7 +449,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          tresc = self.tresc(w)
          self.konto()  # przed zapisem: bez znanego konta nie publikujemy
          for k in self._komentarze():  # poprzednia proba mogla dojsc, a odpowiedz zginac
-@@ -408,15 +475,84 @@
+@@ -408,15 +516,136 @@
          return f"komentarz {nowy} sha256 {sha(tresc)}"
  
  
@@ -386,6 +478,49 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
 +                os.replace(tmp, self.plik)
 +            self._k = klucz_podpisu_wczytaj(self.plik)
 +        return hmac.new(self._k, cialo.encode("utf-8"), hashlib.sha256).hexdigest()
++
++
++class KlientZuzycia:
++    """P4-03, RUN: nie prowadzi rejestru. Zapisuje <op>.req i czeka na <op>.ok (zuzycie pierwsze) albo <op>.dup.
++    Bez odpowiedzi w limicie = wyjatek = zmiana nie rusza (fail closed)."""
++    def __init__(self, katalog, limit_s=20):
++        # ten sam uklad co obsluz_zuzycia(katalog, rejestr): zadania <op>.req w katalogu, odpowiedzi w katalog/odpowiedzi
++        self.zadania, self.odpowiedzi, self.limit_s = Path(katalog), Path(katalog) / "odpowiedzi", limit_s
++
++    def __call__(self, op):
++        if not re.fullmatch(r"[0-9a-f]{64}", op):
++            raise ValueError("zly identyfikator zuzycia")
++        self.zadania.mkdir(parents=True, exist_ok=True)
++        # P4-03: przestarzala odpowiedz (np. .ok z poprzedniego zuzycia) nie moze zostac uznana za nowa
++        for stara in (self.odpowiedzi / f"{op}.ok", self.odpowiedzi / f"{op}.dup"):
++            stara.unlink(missing_ok=True)
++        req = self.zadania / f"{op}.req"
++        tmp = req.with_name(req.name + ".part")
++        tmp.write_text(op, encoding="ascii")
++        os.replace(tmp, req)
++        koniec = time.time() + self.limit_s
++        while time.time() < koniec:
++            if (self.odpowiedzi / f"{op}.ok").exists():
++                return True
++            if (self.odpowiedzi / f"{op}.dup").exists():
++                return False
++            time.sleep(0.2)
++        raise RuntimeError("rejestr zuzyc nie odpowiedzial w limicie czasu")
++
++
++class LokalnyRejestrZuzyc:
++    """Tylko administracja i testy biblioteczne (jak PodpisLokalny). Zapis tylko do dopisywania."""
++    def __init__(self, plik):
++        self.plik = Path(plik)
++
++    def __call__(self, op):
++        znane = set(self.plik.read_text(encoding="ascii").split()) if self.plik.exists() else set()
++        if op in znane:
++            return False
++        self.plik.parent.mkdir(parents=True, exist_ok=True)
++        with open(self.plik, "a", encoding="ascii") as f:
++            f.write(op + "\n"); f.flush(); os.fsync(f.fileno())
++        return True
 +
 +
 +class KlientPodpisu:
@@ -422,7 +557,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
  # ---------- rdzen ----------
  class Technik:
 -    def __init__(self, dane, skrzynka, limit_s=60):
-+    def __init__(self, dane, skrzynka, limit_s=60, rola="admin", zatwierdzone=None, podpisz=None):
++    def __init__(self, dane, skrzynka, limit_s=60, rola="admin", zatwierdzone=None, podpisz=None, zuzycie=None):
 +        """0.1.8-p4 (F1): rola 'run' wykonuje zatwierdzone umiejetnosci i nie zapisuje zatwierdzen;
 +        rola 'admin' zatwierdza (konsola). Stan zadan w stan.db, zatwierdzenia w zatwierdzenia.db."""
 +        if rola not in ("run", "admin"):
@@ -431,11 +566,20 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          self.dane = Path(dane)
          self.dane.mkdir(parents=True, exist_ok=True)
 -        for f in ("umiejetnosci", "propozycje", "archiwum"):
-+        for f in ("propozycje", "archiwum", "zapotrzebowania"):
++        for f in ("propozycje", "archiwum", "zapotrzebowania", "zuzycia"):
              (self.dane / f).mkdir(exist_ok=True)
++        if zatwierdzone is None and os.environ.get("KOP_DEV") != "1":
++            # P4-04: brak domyslnej lokalizacji obok danych tego samego konta
++            raise ValueError("BLOCKED: podaj zatwierdzone (katalog z ACL administratora); KOP_DEV=1 tylko dla deweloperow")
 +        self.zatwierdzone = Path(zatwierdzone) if zatwierdzone else self.dane / "zatwierdzone"
          self.skrzynka, self.limit_s = skrzynka, limit_s
 -        skrzynka.sekret = self._klucz_podpisu()
++        if zuzycie is not None:
++            self.zuzycie = zuzycie
++        elif rola == "admin":
++            self.zuzycie = LokalnyRejestrZuzyc(self.dane / "zuzycia" / "rejestr.txt")  # tylko administracja i testy
++        else:
++            self.zuzycie = None  # RUN bez klienta rejestru: zmiany sa zablokowane (fail closed)
 +        if podpisz is not None:
 +            skrzynka.podpisz = podpisz
 +        elif rola == "admin":
@@ -445,7 +589,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          self.db = sqlite3.connect(self.dane / "stan.db", isolation_level=None, timeout=30)
          self.db.execute("PRAGMA synchronous=FULL")
          self.db.executescript("""
-@@ -425,34 +561,45 @@
+@@ -425,34 +654,45 @@
          CREATE TABLE IF NOT EXISTS wychodzace(id INTEGER PRIMARY KEY, cel TEXT, klucz TEXT, typ TEXT, dotyczy TEXT,
            tresc TEXT, stan TEXT DEFAULT 'PRZYGOTOWANE', proby INTEGER DEFAULT 0, blad TEXT, dowod TEXT,
            utworzono TEXT, dostarczono TEXT, UNIQUE(cel,klucz));
@@ -510,7 +654,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
  
      def _migracja(self):
          """Baza 0.1.1 oznaczala ACK i raporty jako wyslane bez dowodu: wracaja do kolejki.
-@@ -481,6 +628,17 @@
+@@ -481,6 +721,17 @@
              raise
          self.db.execute("COMMIT")
  
@@ -528,7 +672,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
      @staticmethod
      def teraz():
          return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-@@ -490,7 +648,7 @@
+@@ -490,7 +741,7 @@
  
      def zamknij(self):
          """0.1.8-p3: zwalnia polaczenia do stan.db i praca.lock. Bez tego Windows nie usunie katalogu (PermissionError)."""
@@ -537,7 +681,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
              pol = getattr(self, nazwa, None)
              if pol is not None:
                  with contextlib.suppress(sqlite3.Error):
-@@ -505,16 +663,18 @@
+@@ -505,16 +756,18 @@
              raise SystemExit("BLOCKED: Technik juz pracuje na tych danych")
  
      def stop(self):
@@ -559,7 +703,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
              raise Zatrzymano
  
      def kolejkuj(self, typ, z, cel, **d):
-@@ -552,33 +712,48 @@
+@@ -552,33 +805,48 @@
              raise ValueError(tryb)
          s = {"tryb": tryb, "umiejetnosci": list(umiejetnosci),
               "katalogi": [str(Path(k).resolve()) for k in katalogi], "wygasa": time.time() + minuty * 60}
@@ -619,7 +763,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          if r.returncode:
              raise RuntimeError(f"{faza}: exit {r.returncode}: {r.stderr.strip()[-400:]}")
          try:
-@@ -612,9 +787,10 @@
+@@ -612,9 +880,10 @@
          if s["tryb"] == "PELNY" and nazwa in s["umiejetnosci"]:
              return None
          op = sha(kanon([mid, skrot, args]))
@@ -632,7 +776,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
  
      # --- petla ---
      def przebieg(self):
-@@ -727,7 +903,7 @@
+@@ -727,7 +996,7 @@
              self._zapotrzebowanie(nazwa, args)
              return blokada("BRAK_UMIEJETNOSCI", f"nie znam: {nazwa}",
                             "zapisano specyfikacje w propozycje; po dostarczeniu kodu: test, zatwierdzenie, instalacja")
@@ -641,7 +785,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          odmowa = self.uprawnienie(mid, nazwa, opis, skrot, args)
          if odmowa:
              if odmowa[0] == "CZEKA":
-@@ -735,7 +911,7 @@
+@@ -735,7 +1004,7 @@
                      self._stan(mid, "CZEKA", dict(zip(("kod", "opis", "propozycja"), odmowa[1:])))
                  return
              return blokada(*odmowa[1:])
@@ -650,11 +794,24 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          if w is None:
              return
          # blokada zgloszona przez umiejetnosc: jedna proba samodzielnej naprawy w granicach uprawnien
-@@ -762,18 +938,18 @@
+@@ -762,44 +1031,60 @@
          except (ValueError, OSError, KeyError):
              return False
  
 -    def _wykonaj(self, mid, folder, opis, args, skrot):
++    def _zuzyj(self, mid, skrot, args):
++        """P4-03: zuzycie zgody rejestruje podpisujacy (nie RUN). None = wolno; dict = blokada."""
++        op = sha(kanon([mid, skrot, args]))
++        try:
++            if self.zuzycie is None:
++                raise RuntimeError("brak rejestru zuzyc")
++            ok_zuzycie = self.zuzycie(op)
++        except (RuntimeError, OSError, ValueError) as e:
++            return {"kod": "ZUZYCIE_NIEDOSTEPNE", "opis": str(e)[:300]}
++        if not ok_zuzycie:
++            return {"kod": "ZGODA_ZUZYTA", "opis": "ta zgoda zostala juz zuzyta (rejestr podpisujacego)"}
++        return None
++
 +    def _wykonaj(self, mid, pliki, opis, args, skrot):
          """None = stan zapisany; dict = blokada do obsluzenia."""
          if opis["ryzyko"] == "odczyt":
@@ -672,7 +829,11 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
              return {"kod": "BLAD_PRZED_ZMIANA", "opis": str(e)[:500]}
          if "blokada" in stan:
-@@ -782,24 +958,24 @@
+             return stan["blokada"]
+         self.bramka()
++        zuzycie_blokada = self._zuzyj(mid, skrot, args)  # P4-03: przed mutacja, po STOP-bramce
++        if zuzycie_blokada:
++            return zuzycie_blokada
          # zapis PRZED zmiana: po awarii wiadomo, co cofnac
          with self.tx():
              self.db.execute("UPDATE zadania SET stan='W_TOKU', migawka=? WHERE message_id=?", (kanon(stan), mid))
@@ -704,9 +865,16 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
              cofnieto = po == stan
          except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
              cofnieto, blad = False, f"{blad}; cofanie: {e}"[:800]
-@@ -812,8 +988,8 @@
+@@ -810,10 +1095,14 @@
+         """Po restarcie: przerwana zmiana nie jest powtarzana. Sprawdz albo cofnij."""
+         for mid, tresc, mig in self.db.execute("SELECT message_id,tresc,migawka FROM zadania WHERE stan='W_TOKU'").fetchall():
              z = json.loads(tresc)
-             args, stan = z.get("argumenty", {}), json.loads(mig)
+-            args, stan = z.get("argumenty", {}), json.loads(mig)
++            args = z.get("argumenty", {})
++            if not mig:  # R14: brak migawki = nie wiadomo, co cofnac; zglos zamiast wyjatku w kazdym obiegu
++                self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE", "opis": "brak migawki przerwanej zmiany", "propozycja": "przywroc recznie"})
++                continue
++            stan = json.loads(mig)
              try:
 -                folder, _, _ = self.wczytaj(z["umiejetnosc"])
 -                ok = self.faza(folder, "sprawdz", args=args).get("ok") is True
@@ -715,7 +883,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
              except (ValueError, OSError, TypeError) as e:
                  self._stan(mid, "BLOCKED", {"kod": "WZNOWIENIE", "opis": str(e), "przed": stan, "propozycja": "przywroc recznie"})
                  continue
-@@ -822,18 +998,16 @@
+@@ -822,18 +1111,16 @@
              if ok:
                  self._stan(mid, "WYKONANE", {"wynik": {"wznowiono": True}, "przed": stan})
              else:
@@ -737,15 +905,17 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
  
      def przeglad_kodu(self, folder):
          """Podpowiedzi dla czlowieka. Brak uwag nie znaczy, ze kod jest bezpieczny."""
-@@ -851,6 +1025,7 @@
+@@ -851,6 +1138,9 @@
  
      def testuj(self, nazwa, po_przegladzie=False, pliki=None):
          """pliki: dokladnie ta zawartosc, ktora widzial czlowiek. Pozniejsza zmiana folderu nie ma wplywu na test."""
 +        self._wymagaj_admina()
++        if os.environ.get("KOP_PROBA_PIERWSZA") == "1":  # P4-05
++            raise PermissionError("BLOCKED: testowanie propozycji zabronione podczas pierwszej proby (KOP_PROBA_PIERWSZA=1)")
          self.bramka()
          if po_przegladzie and pliki is None:
              raise ValueError("test po przegladzie wymaga przejrzanej zawartosci")
-@@ -886,28 +1061,29 @@
+@@ -886,28 +1176,29 @@
                      for i, p in enumerate(opis["testy"]):
                          args = json.loads(json.dumps(p["argumenty"]).replace("{TEST}", json.dumps(str(piask))[1:-1]))
                          if opis["ryzyko"] == "odczyt":
@@ -783,7 +953,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          nowe = []
          for f in sorted((self.dane / "propozycje").iterdir()):
              if not f.is_dir():
-@@ -917,7 +1093,7 @@
+@@ -917,7 +1208,7 @@
              except (ValueError, OSError) as e:
                  self.log("PROPOZYCJA_BLAD", nazwa=f.name, opis=str(e)[:200])
                  continue
@@ -792,7 +962,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
              if not w or w[0] != skrot:
                  w = (skrot, *self.testuj(f.name))
                  nowe.append((f.name, w[1], w[2]))
-@@ -927,47 +1103,61 @@
+@@ -927,47 +1218,63 @@
          return nowe
  
      def zainstaluj(self, nazwa, kod):
@@ -828,38 +998,38 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          if sha_folderu(cel) != w[0]:
              raise PermissionError("kopia niezgodna")
 -        stara = self.db.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
--        if stara and stara[0] != w[0]:
++        with self.txz():
++            stara = self.zat.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
++            self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, w[0], cel.name, time.time()))
++            self.zat.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
++            self.zat.execute("UPDATE propozycje SET stan='ZAINSTALOWANA' WHERE nazwa=?", (nazwa,))
++        # R13: archiwum po zatwierdzeniu; przerwanie miedzy nimi nie gubi wersji (zapis atomowy)
+         if stara and stara[0] != w[0]:
 -            zapisz_atomowo(self.dane / "archiwum" / f"{nazwa}.json", json.dumps(stara))
 -        self.db.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, w[0], cel.name, time.time()))
 -        self.db.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
 -        self.db.execute("UPDATE propozycje SET stan='ZAINSTALOWANA' WHERE nazwa=?", (nazwa,))
-+        with self.txz():
-+            stara = self.zat.execute("SELECT skrot,folder FROM umiejetnosci WHERE nazwa=?", (nazwa,)).fetchone()
-+            if stara and stara[0] != w[0]:
-+                zapisz_atomowo(self.zatwierdzone / "archiwum" / f"{nazwa}.json", json.dumps(stara))
-+            self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, w[0], cel.name, time.time()))
-+            self.zat.execute("DELETE FROM wycofane WHERE nazwa=?", (nazwa,))
-+            self.zat.execute("UPDATE propozycje SET stan='ZAINSTALOWANA' WHERE nazwa=?", (nazwa,))
++            zapisz_atomowo(self.zatwierdzone / "archiwum" / f"{nazwa}.json", json.dumps(stara))
          self.log("INSTALACJA", nazwa=nazwa, skrot=w[0])
  
      def wycofaj(self, nazwa):
 -        p = self.dane / "archiwum" / f"{nazwa}.json"
 -        if p.exists():
 -            self.db.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, *json.loads(p.read_text()), time.time()))
--            p.unlink()
--        else:
--            with self.tx():
--                self.db.execute("DELETE FROM umiejetnosci WHERE nazwa=?", (nazwa,))
--                self.db.execute("INSERT OR IGNORE INTO wycofane VALUES(?)", (nazwa,))
 +        self._wymagaj_admina()
 +        p = self.zatwierdzone / "archiwum" / f"{nazwa}.json"
 +        with self.txz():
 +            if p.exists():
 +                self.zat.execute("INSERT OR REPLACE INTO umiejetnosci VALUES(?,?,?,?)", (nazwa, *json.loads(p.read_text()), time.time()))
-+                p.unlink()
 +            else:
 +                self.zat.execute("DELETE FROM umiejetnosci WHERE nazwa=?", (nazwa,))
 +                self.zat.execute("INSERT OR IGNORE INTO wycofane VALUES(?)", (nazwa,))
++        if p.exists():  # R13: usuniecie archiwum dopiero po zatwierdzeniu
+             p.unlink()
+-        else:
+-            with self.tx():
+-                self.db.execute("DELETE FROM umiejetnosci WHERE nazwa=?", (nazwa,))
+-                self.db.execute("INSERT OR IGNORE INTO wycofane VALUES(?)", (nazwa,))
          self.log("WYCOFANIE", nazwa=nazwa)
  
      def przywroc(self, nazwa):
@@ -876,7 +1046,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          self.log("PRZYWROCENIE", nazwa=nazwa)
  
      def czekajace(self):
-@@ -981,25 +1171,30 @@
+@@ -981,25 +1288,30 @@
                  yield mid, z["umiejetnosc"], z.get("argumenty", {}), sha(kanon([mid, u[2], z.get("argumenty", {})]))
  
      def zgoda(self, mid, kod):
@@ -913,7 +1083,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
          s.add_parser(n)
      x = s.add_parser("sesja"); x.add_argument("tryb", choices=TRYBY); x.add_argument("--umiejetnosci", nargs="*", default=[])
      x.add_argument("--katalogi", nargs="*", default=[]); x.add_argument("--minuty", type=int, default=60)
-@@ -1008,6 +1203,10 @@
+@@ -1008,6 +1320,10 @@
      x = s.add_parser("wycofaj"); x.add_argument("nazwa")
      x = s.add_parser("przywroc"); x.add_argument("nazwa")
      a = p.parse_args()
@@ -924,14 +1094,15 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
      for strumien in (sys.stdout, sys.stderr):
          with contextlib.suppress(AttributeError):
              strumien.reconfigure(errors="backslashreplace")  # stara strona kodowa konsoli nie przerywa pracy
-@@ -1016,23 +1215,34 @@
+@@ -1016,23 +1332,35 @@
          skrz = SkrzynkaGitHub(repo, karta, a.publikuj, zleceniodawcy=a.zleceniodawca)
      else:
          skrz = SkrzynkaFolder(Path(a.dane) / "skrzynka")
 -    t = Technik(a.dane, skrz)
 +    podpisz = KlientPodpisu(Path(a.dane) / "podpis") if (a.rola == "run" and a.github) else None
++    zuzycie = KlientZuzycia(Path(a.dane) / "podpis" / "zuzycia") if a.rola == "run" else None  # P4-03: rola run prosi o zuzycie
 +    try:
-+        t = Technik(a.dane, skrz, rola=a.rola, zatwierdzone=a.zatwierdzone, podpisz=podpisz)
++        t = Technik(a.dane, skrz, rola=a.rola, zatwierdzone=a.zatwierdzone, podpisz=podpisz, zuzycie=zuzycie)
 +    except RuntimeError as e:  # np. brak zatwierdzen dla roli run
 +        sys.exit(f"BLOCKED: {e}")
      try:
@@ -963,7 +1134,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
              except Zatrzymano:
                  w = "STOP"
              except Exception as e:  # np. brak sieci albo zajeta baza: petla zyje, nastepny obieg sprobuje ponownie
-@@ -1049,10 +1259,12 @@
+@@ -1049,10 +1377,12 @@
          t.wznow_po_stop()
      elif a.cmd == "sesja":
          t.ustaw_sesje(a.tryb, a.umiejetnosci, a.katalogi, a.minuty)
@@ -978,7 +1149,7 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
              if k:
                  t.zgoda(mid, k)
      elif a.cmd == "testuj":
-@@ -1066,16 +1278,16 @@
+@@ -1066,16 +1396,16 @@
          if input("Uruchomic test tego kodu? wpisz TAK: ") == "TAK":
              print(t.testuj(a.nazwa, po_przegladzie=True, pliki=pliki))
      elif a.cmd == "zainstaluj":
@@ -1000,10 +1171,10 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/technik.py p5/technik/
                        "zadania": t.db.execute("SELECT message_id,stan FROM zadania").fetchall(),
                        "wychodzace": t.db.execute("SELECT typ,dotyczy,stan,proby,coalesce(dowod,blad) FROM wychodzace").fetchall()}, ensure_ascii=False, indent=2))
  
-Only in p5/technik/testy: test_bezpieczenstwo_p4.py
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_diagnoza_srodowisko.py p5/technik/testy/test_diagnoza_srodowisko.py
+Only in p5r2/technik/testy: test_bezpieczenstwo_p4.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_diagnoza_srodowisko.py p5r2/technik/testy/test_diagnoza_srodowisko.py
 --- p3/technik/testy/test_diagnoza_srodowisko.py	2026-12-26 23:15:01.103498169 +0000
-+++ p5/technik/testy/test_diagnoza_srodowisko.py	2026-12-27 01:12:34.218586232 +0000
++++ p5r2/technik/testy/test_diagnoza_srodowisko.py	2026-12-27 01:26:07.371851169 +0000
 @@ -1,4 +1,6 @@
  """0.1.6: srodowisko PowerShell dla diagnoza_systemu. Dziala tez poza Windows (sprawdza budowe srodowiska, nie uruchamia PowerShell)."""
 +import sys as _sys
@@ -1011,9 +1182,9 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_diagnoza_sr
  import importlib.util, os, sys, unittest
  from pathlib import Path, PureWindowsPath
  from unittest import mock
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_017.py p5/technik/testy/test_regresja_017.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_017.py p5r2/technik/testy/test_regresja_017.py
 --- p3/technik/testy/test_regresja_017.py	2026-12-26 23:15:01.103547216 +0000
-+++ p5/technik/testy/test_regresja_017.py	2026-12-27 01:13:20.755598346 +0000
++++ p5r2/technik/testy/test_regresja_017.py	2026-12-27 01:26:07.371947987 +0000
 @@ -1,4 +1,7 @@
  """0.1.7: blad PowerShell = BLOCKED (nigdy RESULT); instalator i zadanie testowe oceniaja tresc wyniku, nie sam typ."""
 +import os as _os, sys as _sys
@@ -1034,9 +1205,9 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_01
                             capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
          return {(w := json.loads(f.read_text(encoding="utf-8")))["typ"]: w for f in (d / "skrzynka" / "wyjscie").glob("*.json")}
  
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_018.py p5/technik/testy/test_regresja_018.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_018.py p5r2/technik/testy/test_regresja_018.py
 --- p3/technik/testy/test_regresja_018.py	2026-12-26 23:15:01.104035697 +0000
-+++ p5/technik/testy/test_regresja_018.py	2026-12-27 01:12:34.218607253 +0000
++++ p5r2/technik/testy/test_regresja_018.py	2026-12-27 01:26:07.372033942 +0000
 @@ -1,4 +1,6 @@
  """0.1.8: tekst w stderr przy exit 0 to BLOCKED; typy pol JSON sa sprawdzane (listy slownikow, slownik czasy_s)."""
 +import sys as _sys
@@ -1044,9 +1215,9 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_01
  import importlib.util, json, sys, unittest
  from pathlib import Path
  
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_p3.py p5/technik/testy/test_regresja_p3.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_p3.py p5r2/technik/testy/test_regresja_p3.py
 --- p3/technik/testy/test_regresja_p3.py	2026-12-26 23:15:28.992619280 +0000
-+++ p5/technik/testy/test_regresja_p3.py	2026-12-27 01:13:20.755850041 +0000
++++ p5r2/technik/testy/test_regresja_p3.py	2026-12-27 01:26:07.372296662 +0000
 @@ -1,8 +1,9 @@
  """0.1.8-p3: cykl zycia polaczen SQLite. Po main() i po zamknij() nie zostaja otwarte polaczenia (Windows blokuje stan.db)."""
 -import contextlib, gc, io, sqlite3, sys, tempfile, unittest, warnings
@@ -1076,9 +1247,9 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_regresja_p3
                   contextlib.redirect_stdout(io.StringIO()):
                  T.main()
              gc.collect()
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_technik.py p5/technik/testy/test_technik.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_technik.py p5r2/technik/testy/test_technik.py
 --- p3/technik/testy/test_technik.py	2026-12-26 23:15:28.988793154 +0000
-+++ p5/technik/testy/test_technik.py	2026-12-27 01:13:20.754984630 +0000
++++ p5r2/technik/testy/test_technik.py	2026-12-27 01:26:07.372162720 +0000
 @@ -1,4 +1,7 @@
 -import faulthandler, json, os, subprocess, sys, tempfile, unittest
 +import faulthandler, hashlib, hmac, json, os, subprocess, sys, tempfile, unittest
@@ -1207,9 +1378,9 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/testy/test_technik.py 
  
  
 Only in p3/technik: testy.log
-diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/uruchom.py p5/technik/uruchom.py
+diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/uruchom.py p5r2/technik/uruchom.py
 --- p3/technik/uruchom.py	2026-12-26 23:15:01.104344111 +0000
-+++ p5/technik/uruchom.py	2026-12-27 01:12:34.218657772 +0000
++++ p5r2/technik/uruchom.py	2026-12-27 01:26:07.372444669 +0000
 @@ -1,12 +1,17 @@
 -"""Uruchamia jedna faze jednej umiejetnosci w osobnym procesie. stdin/stdout: JSON."""
 -import importlib.util, json, sys
@@ -1237,3 +1408,4 @@ diff -ru -x __pycache__ -x MANIFEST_SHA256.txt p3/technik/uruchom.py p5/technik/
  main()
 Only in p3/technik: zabicia_odczyt.log
 Only in p3/technik: zabicia_zmiana.log
+diff p3-p5 exit=1 (1=roznice)

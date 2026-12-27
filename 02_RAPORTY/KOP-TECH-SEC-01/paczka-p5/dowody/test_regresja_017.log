@@ -15,6 +15,6 @@ test_poprawny_wynik_to_dane (__main__.WykonajNaWindows.test_poprawny_wynik_to_da
 test_pusty_wynik_to_blokada (__main__.WykonajNaWindows.test_pusty_wynik_to_blokada) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.652s
+Ran 15 tests in 0.645s
 
 OK

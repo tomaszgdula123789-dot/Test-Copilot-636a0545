@@ -1,0 +1,54 @@
+FEE/tmp/claude-0/s/941236040107/scratchpad/mut3/technik/testy/test_regresja_p3.py:17: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fc02d175c60>
+  gc.collect(); self._t.cleanup()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+E/tmp/claude-0/s/941236040107/scratchpad/mut3/technik/testy/test_regresja_p3.py:17: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fc02d175a80>
+  gc.collect(); self._t.cleanup()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+
+======================================================================
+ERROR: test_main_zamyka_technik_takze_przy_wyjatku (__main__.ZyciePolaczen.test_main_zamyka_technik_takze_przy_wyjatku)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut3/technik/testy/test_regresja_p3.py", line 34, in test_main_zamyka_technik_takze_przy_wyjatku
+    oryg = T.Technik.zamknij
+           ^^^^^^^^^^^^^^^^^
+AttributeError: type object 'Technik' has no attribute 'zamknij'
+
+======================================================================
+ERROR: test_zamknij_zwalnia_baze (__main__.ZyciePolaczen.test_zamknij_zwalnia_baze)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut3/technik/testy/test_regresja_p3.py", line 21, in test_zamknij_zwalnia_baze
+    t.zamknij(); t.zamknij()  # dwukrotnie: bez bledu
+    ^^^^^^^^^
+AttributeError: 'Technik' object has no attribute 'zamknij'
+
+======================================================================
+ERROR: test_zamknij_zwalnia_blokade (__main__.ZyciePolaczen.test_zamknij_zwalnia_blokade)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut3/technik/testy/test_regresja_p3.py", line 27, in test_zamknij_zwalnia_blokade
+    t.wylacznosc(); t.zamknij()
+                    ^^^^^^^^^
+AttributeError: 'Technik' object has no attribute 'zamknij'
+
+======================================================================
+FAIL: test_main_bez_ostrzezenia_resourcewarning (__main__.ZyciePolaczen.test_main_bez_ostrzezenia_resourcewarning)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/941236040107/scratchpad/mut3/technik/testy/test_regresja_p3.py", line 56, in test_main_bez_ostrzezenia_resourcewarning
+    self.assertEqual([x for x in w if issubclass(x.category, ResourceWarning)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [<warnings.WarningMessage object at 0x7fc02cce01a0>] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+<warnings.WarningMessage object at 0x7fc02cce01a0>
+
+- [<warnings.WarningMessage object at 0x7fc02cce01a0>]
++ []
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.057s
+
+FAILED (failures=1, errors=3)

@@ -1,6 +1,25 @@
-# Procedura próby Windows — KOPARKA Technik 0.1.8-p5
+# Procedura próby Windows — KOPARKA Technik 0.1.8-p5 (wersja z zamknięciem P4-01..P4-05)
 
 **STATUS: NIEWYKONANA.** Ten dokument nie zezwala na próbę. Warunki poniżej muszą być spełnione *wszystkie* i zapisane w dokumencie odbioru.
+
+## 0. Zakazy pierwszej próby (P4-05) — obowiązkowe
+- **ZAKAZ testowania propozycji** podczas pierwszej próby. W środowisku próby ustawić `KOP_PROBA_PIERWSZA=1`; kod (`testuj`) odrzuca wtedy wywołanie. Żadnego `testuj`, `zainstaluj` ani uruchomienia kodu propozycji. Dopuszczalne są wyłącznie zatwierdzone wbudowane umiejętności (np. `diagnoza_systemu`).
+- **ZAKAZ** `KOP_DEV=1` i `KOP_IZOLACJA_DEV=1` w środowisku próby (P4-04, P4-02).
+- **ZAKAZ** uruchamiania TECHNIKA na produkcyjnych danych; próba wyłącznie w izolowanym katalogu.
+
+## 0a. Jawne ścieżki (P4-04)
+- Wszystkie wywołania podają `--dane` i `--zatwierdzone` jawnie. `--zatwierdzone` wskazuje katalog z ACL administratora, **poza** katalogiem instalacji i poza `--dane`. Instalator odmawia domyślnej lokalizacji.
+
+## 0b. Podpis i rejestr zużyć (P4-01, P4-03)
+- Podpisujący uruchamiany jest **przed** rolą RUN: `py podpisujacy.py uruchom --klucz <plik> --zadania <run>\podpis\zadania --odpowiedzi <run>\podpis\odpowiedzi --cel github:<wlasciciel>/<repo>#<karta> --zuzycia <run>\podpis\zuzycia --rejestr <sig>\rejestr_zuzyc.txt`. `--cel` jest jawną listą operatora; poza nią podpis nie powstaje.
+- Rejestr zużyć (`rejestr_zuzyc.txt`) jest prowadzony wyłącznie przez podpisującego i tylko do dopisywania. Konto RUN nie ma do niego zapisu.
+- Zgoda zużywana jest po migawce, tuż przed pierwszą mutacją. Zmiana nieudana przed mutacją wymaga nowej zgody.
+
+## 0c. Wznowienie
+- `wznow` wymaga roli admin i prawdziwej klawiatury, po decyzji Tomka. Zatrzymanie (`stop`) wymaga roli admin, bez klawiatury (świadomy wybór: awaryjne zatrzymanie).
+
+## 0d. Izolacja testów (P4-02) — stan
+- Na Windows proces testowy startuje wstrzymany (`CREATE_SUSPENDED`), zostaje przydzielony do Job Object, a dopiero potem wznawiany wątek. To jest **własny projekt** (dokumentacja MS wymaga wstrzymanego startu tylko dla ograniczenia `JOB_OBJECT_SECURITY_ONLY_TOKEN`). Status: NIEZWERYFIKOWANE na Windows — izolacja testów propozycji jest **BLOCKED**; w próbie testy propozycji są i tak zakazane (0).
 
 ## 1. Zakres i granice
 - Jedna izolowana próba na ASUS-ie w nowym katalogu, pod kontami przygotowanymi przez administratora. Brak zmian kont, NTFS, rejestru i zabezpieczeń w czasie próby poza krokami wpisanymi w sekcji 4.

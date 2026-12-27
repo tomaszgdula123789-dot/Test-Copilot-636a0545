@@ -1,26 +1,23 @@
-# Macierz wymagań i wyników — KOP-TECH-01 Technik 0.1.8-p5
+# Macierz wymagań i wyników testów — KOP-TECH-01 Technik 0.1.8-p5 (finalna paczka)
 
-Wykonanie: Linux, Python 3.13.18, izolowana kopia deweloperska z paczki (rozpakowana), syntetyczne dane, bez ASUS, bez TECHNIKA na produkcji. Testy wbudowane w paczkę, uruchamiane z `-B`. Status: ZALICZONE = uruchomione i zielone na Linux; BLOCKED = wymaga Windows lub niezweryfikowanej izolacji.
+Wykonanie: Linux, Python 3.13.18, rozpakowany zip, `python3 -B`, syntetyczne dane, bez ASUS i bez TECHNIKA na produkcji.
+Wynik ogólny: **152 uruchomione, 0 niepowodzeń, 2 pominięte** (K4 — wymaga konta KOP-TST; test wznowienia wątków — tylko Windows).
 
-| Wymaganie | Mechanizm (p5) | Test / dowód | Wynik |
+| Wymaganie | Mechanizm w p5 | Test | Wynik |
 |---|---|---|---|
-| P4-01 fałszywy podpis przez RUN | odpowiedzi/ zapisywane tylko przez podpisującego; klient czyta tylko odpowiedzi | `Podpisujacy.test_sfalszowany_sig_w_katalogu_zadan_ignorowany`, `test_podpis_zgodny_z_rdzeniem` | ZALICZONE (Linux) |
-| P4-02 izolacja poza Windows po cichu | `faza(izolacja=True)` poza Windows wymaga `KOP_IZOLACJA_DEV=1` | `IzolacjaBramka.test_bez_flagi_testy_zablokowane` | ZALICZONE (Linux) |
-| P4-03 niebezpieczne domyślne ścieżki | CLI wymaga `--dane` i `--zatwierdzone` bez `KOP_DEV=1` | `test_regresja_p3` (CLI z jawnymi ścieżkami), instalator | ZALICZONE (Linux) |
-| P4-04 zostawione katalogi tymczasowe przy błędzie | `zainstaluj`: try/except sprzątający | kod; test `test_zainstaluj...` w zestawie technik | ZALICZONE (Linux, pośrednio) |
-| P4-05 nazwa `run` przesłaniała `unittest.TestCase.run` | zmiana nazwy `rola_run` w testach | `test_bezpieczenstwo_p4` uruchamia się | ZALICZONE |
-| K1 bytecode i obce pliki | `pliki_folderu` lista zamknięta | K1 (5 testów) | ZALICZONE |
-| K2 rola run nie zapisuje zatwierdzeń | `mode=ro` + `_wymagaj_admina` | K2 (2) | ZALICZONE (Linux) |
-| K3 wykonanie z bajtów | `wczytaj` raz, `faza(pliki)` | K3 (1) | ZALICZONE |
-| K4 konto testu nie czyta klucza | acceptance z kontem KOP-TST | K4 | **BLOCKED** (wymaga konta i Windows) |
-| K5 zgoda dla innego skrotu | op z `skrot` | K5 (2) | ZALICZONE |
-| K6 zgoda jednorazowa | `zuzyte` w stan.db | K6 (1) + asercja w `test_11_stop_nie_zjada_zgody` | ZALICZONE |
-| K7 STOP w zatwierdzeniach | `stop` = admin, `wznow` = admin+klawiatura | K7 (2) | ZALICZONE |
-| K8 run nie tworzy klucza | `podpisz=None` w roli run | K8 (1) | ZALICZONE |
-| K9 wersja i pliki | `WERSJA`, `DOZWOLONE_PLIKI` | K9 (1) | ZALICZONE |
-| Podpis: zgodność HMAC | `PodpisLokalny` = `podpisujacy` | Podpisujacy | ZALICZONE |
-| Izolacja testów na Windows (Job Object) | ctypes, stałe zweryfikowane w MS Learn (raport dokumentacji) | brak testu wykonanego | **BLOCKED** (Windows; przydział po starcie — okno niezamknięte; `Popen._handle` prywatny) |
-| Regresja 0.1.8 (72 / 15 / 25 / 4 / 3) | zmiany mechaniczne | zestawy | ZALICZONE (Linux) |
-| Procedura próby ASUS | PROBA_WINDOWS.md p5 | — | NIEWYKONANA (wymaga kont, ACL, zgody Tomka) |
-
-Sumarycznie uruchomione: 142 testy, 0 niepowodzeń, 1 pominięty (K4). Pozycje BLOCKED nie są zaliczone.
+| P4-01 autoryzacja podpisu | typy `TYPY_DOZWOLONE`, cele `--cel`, odpowiedzi w osobnym katalogu | `test_typ_niedozwolony_odrzucony`, `test_cel_spoza_konfiguracji_odrzucony`, `test_sfalszowany_sig_w_katalogu_zadan_ignorowany`, `test_podpis_zgodny_z_rdzeniem` | ZALICZONE (Linux) |
+| P4-02 proces przed Job | `CREATE_SUSPENDED` → Job → `ResumeThread` | `test_wznowienie_watkow_istnieje` (Windows) | **BLOCKED** (Windows) |
+| P4-03 zużycia zgód zapisywalne przez RUN | rejestr podpisującego, klient `KlientZuzycia`, `_zuzyj` przed mutacją | `test_rejestr_zuzyc_dedupe_i_po_restarcie`, `test_klient_zuzycia_bez_odpowiedzi_wyjatek`, `test_klient_i_podpisujacy_zgodne_ukladem`, `test_zuzycie_blokuje_zmiane`, `test_11_stop_nie_zjada_zgody` | ZALICZONE (Linux); ochrona zapisu = BLOCKER (konta) |
+| P4-04 domyślna lokalizacja zatwierdzeń | brak domyślnej ścieżki, instalator wymaga `--zatwierdzone` poza instalacją | `test_brak_zatwierdzonych_bez_dev_zablokowany`, `test_regresja_p3` | ZALICZONE (Linux); ACL = BLOCKER |
+| P4-05 zakaz testów w pierwszej próbie | `KOP_PROBA_PIERWSZA=1` blokuje `testuj` | `test_testy_zablokowane_w_pierwszej_probie` | ZALICZONE (kod + procedura) |
+| K1 pliki umiejętności | lista zamknięta, brak bytecode | 5 testów `K1_PlikiUmiejetnosci` | ZALICZONE |
+| K2 rola run nie zapisuje zatwierdzeń | `mode=ro`, `_wymagaj_admina` | `K2_...` (2) | ZALICZONE (Linux) |
+| K3 wykonanie z bajtów | `wczytaj` raz, `faza(pliki)` | `K3_...` (1) | ZALICZONE |
+| K4 konto testu nie czyta klucza | acceptance | `K4_...` | **BLOCKED** (konto, Windows) |
+| K5 zgoda dla innego skrótu | operacja liczona ze skrótu | `K5_...` (2) | ZALICZONE |
+| K6 zgoda jednorazowa | zużycie w rejestrze | `K6_...` (1) | ZALICZONE |
+| K7 STOP w zatwierdzeniach | `stop` admin, `wznow` admin + klawiatura | `K7_...` (2) | ZALICZONE |
+| K8 run nie tworzy klucza | `podpisz=None`, klient zużyć | `K8_...` (1) | ZALICZONE |
+| K9 wersja i pliki | `WERSJA`, `DOZWOLONE_PLIKI` | `K9_...` (1) | ZALICZONE |
+| Regresja 0.1.8 | zmiany mechaniczne | `test_technik` 72, `test_regresja_017` 15, `test_regresja_018` 25, `test_regresja_p3` 4, `test_diagnoza_srodowisko` 3 | ZALICZONE (Linux) |
+| Procedura próby ASUS | sekcja 0 zakazy, kolejność, jawne ścieżki | — | NIEWYKONANA (decyzja Tomka) |
