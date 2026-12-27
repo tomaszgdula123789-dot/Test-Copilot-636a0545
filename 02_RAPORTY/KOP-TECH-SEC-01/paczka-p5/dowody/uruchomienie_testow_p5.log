@@ -1,0 +1,27 @@
+Srodowisko: Linux 6.18.44-fc-v5705, Python 3.13.18  (izolowana kopia deweloperska, syntetyczne dane, bez ASUS)
+Zip sha256 96f7a63b06d35640107bed93d3d4c20da030b44cdc4d9110eab525aadc1ccd65
+
+$ python3 -B testy/test_bezpieczenstwo_p4.py  EXIT_CODE=0
+Ran 23 tests in 1.321s
+OK (skipped=1)
+
+$ python3 -B testy/test_technik.py  EXIT_CODE=0
+Ran 72 tests in 23.909s
+OK
+
+$ python3 -B testy/test_regresja_017.py  EXIT_CODE=0
+Ran 15 tests in 0.634s
+OK
+
+$ python3 -B testy/test_regresja_018.py  EXIT_CODE=0
+Ran 25 tests in 0.016s
+OK
+
+$ python3 -B testy/test_regresja_p3.py  EXIT_CODE=0
+Ran 4 tests in 0.057s
+OK
+
+$ python3 -B testy/test_diagnoza_srodowisko.py  EXIT_CODE=0
+Ran 3 tests in 0.007s
+OK
+Suma uruchomionych testow: 142
